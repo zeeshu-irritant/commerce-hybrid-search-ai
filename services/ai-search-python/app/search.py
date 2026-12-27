@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 CANDIDATE_POOL_LIMIT = 50
 RRF_K = 60
-RERANK_TOP_N = 25
+MAX_RERANK_CANDIDATES = 25
 HNSW_EF_SEARCH = 100
 
 SearchMode = Literal["hybrid", "lexical", "vector"]
@@ -276,6 +276,7 @@ async def execute_search(
     embedder: EmbeddingService,
     reranker: RerankerService,
     req: SearchRequest,
+    rerank_candidates: int = 12,
 ) -> SearchResponse:
     total_start = time.monotonic()
     timings = SearchTimings()
@@ -314,7 +315,8 @@ async def execute_search(
     reranked = False
     if req.enable_rerank and candidates:
         rerank_start = time.monotonic()
-        finalists = candidates[:RERANK_TOP_N]
+        rerank_pool_size = min(MAX_RERANK_CANDIDATES, max(req.limit, rerank_candidates))
+        finalists = candidates[:rerank_pool_size]
         candidates = await asyncio.to_thread(
             reranker.rerank,
             req.query,

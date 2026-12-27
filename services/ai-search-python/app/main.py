@@ -29,7 +29,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     await pool.open(wait=True)
 
     embedder = EmbeddingService(settings.embedding_model_name)
-    reranker = RerankerService(settings.reranker_model_name)
+    reranker = RerankerService(
+        settings.reranker_model_name,
+        max_length=settings.rerank_max_length,
+    )
     stop_event = asyncio.Event()
     worker_task: asyncio.Task[None] | None = None
 
@@ -102,4 +105,11 @@ async def internal_search(payload: SearchRequest, request: Request) -> SearchRes
     pool: AsyncConnectionPool = request.app.state.db_pool
     embedder: EmbeddingService = request.app.state.embedder
     reranker: RerankerService = request.app.state.reranker
-    return await execute_search(pool, embedder, reranker, payload)
+    settings = request.app.state.settings
+    return await execute_search(
+        pool,
+        embedder,
+        reranker,
+        payload,
+        rerank_candidates=settings.rerank_candidates,
+    )

@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     sqs_catalog_events_queue_url: str | None = None
     embedding_model_name: str = "BAAI/bge-small-en-v1.5"
     reranker_model_name: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    rerank_candidates: int = 12
+    rerank_max_length: int = 160
     enable_embedding_worker: bool = True
 
 
