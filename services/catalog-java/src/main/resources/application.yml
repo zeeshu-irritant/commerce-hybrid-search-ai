@@ -11,6 +11,11 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5433/commerce}
     username: ${DB_USERNAME:commerce_user}
     password: ${DB_PASSWORD:commerce_password}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 300ms
   jpa:
     open-in-view: false
     hibernate:
@@ -23,12 +28,31 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info,metrics,circuitbreakers
   endpoint:
     health:
       show-details: always
 
+resilience4j:
+  circuitbreaker:
+    instances:
+      aiSearch:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 3
+        failureRateThreshold: 50
+        waitDurationInOpenState: 15s
+        permittedNumberOfCallsInHalfOpenState: 2
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        registerHealthIndicator: true
+
 app:
+  search:
+    cache-ttl-seconds: 60
+  ai-search:
+    base-url: ${AI_SEARCH_BASE_URL:http://localhost:8000}
+    connect-timeout-ms: 500
+    read-timeout-ms: 1500
   aws:
     region: ${AWS_REGION:ap-south-1}
     sqs:
