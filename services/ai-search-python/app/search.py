@@ -1,0 +1,337 @@
+import asyncio
+import logging
+import time
+from typing import Any, Literal
+from uuid import UUID
+
+from pgvector import Vector
+from psycopg import Error as PsycopgError
+from psycopg_pool import AsyncConnectionPool
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+from app.embeddings import EmbeddingService
+from app.reranker import RerankerService
+
+logger = logging.getLogger(__name__)
+
+CANDIDATE_POOL_LIMIT = 50
+RRF_K = 60
+RERANK_TOP_N = 25
+HNSW_EF_SEARCH = 100
+
+SearchMode = Literal["hybrid", "lexical", "vector"]
+
+
+class SearchRequest(BaseModel):
+    query: str = Field(..., min_length=1)
+    limit: int = Field(default=10, ge=1, le=50)
+    category: str | None = None
+    brand: str | None = None
+    in_stock: bool | None = None
+    min_price_cents: int | None = Field(default=None, ge=0)
+    max_price_cents: int | None = Field(default=None, ge=0)
+    mode: SearchMode = "hybrid"
+    enable_rerank: bool = True
+
+    @field_validator("query", mode="before")
+    @classmethod
+    def _strip_query(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            return value.strip()
+        return value
+
+    @field_validator("category", "brand", mode="before")
+    @classmethod
+    def _normalize_optional_text(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            stripped = value.strip()
+            return stripped or None
+        return value
+
+    @model_validator(mode="after")
+    def _validate_price_range(self) -> "SearchRequest":
+        if (
+            self.min_price_cents is not None
+            and self.max_price_cents is not None
+            and self.min_price_cents > self.max_price_cents
+        ):
+            raise ValueError("min_price_cents must be less than or equal to max_price_cents")
+        return self
+
+
+class SearchTimings(BaseModel):
+    embed_ms: float = 0.0
+    lexical_ms: float = 0.0
+    vector_ms: float = 0.0
+    fusion_ms: float = 0.0
+    rerank_ms: float = 0.0
+    total_ms: float = 0.0
+
+
+class SearchResultItem(BaseModel):
+    id: UUID
+    sku: str
+    title: str
+    brand: str
+    category: str
+    price_cents: int
+    currency: str
+    in_stock: bool
+    attributes: dict[str, Any]
+    lexical_rank: int | None = None
+    vector_rank: int | None = None
+    rrf_score: float | None = None
+    rerank_score: float | None = None
+
+
+class SearchResponse(BaseModel):
+    query: str
+    mode: SearchMode
+    reranked: bool
+    total_candidates: int
+    timings_ms: SearchTimings
+    results: list[SearchResultItem]
+
+
+def _build_filter_clause(req: SearchRequest) -> tuple[str, list[Any]]:
+    clauses: list[str] = []
+    params: list[Any] = []
+    if req.category is not None:
+        clauses.append("p.category = %s")
+        params.append(req.category)
+    if req.brand is not None:
+        clauses.append("p.brand = %s")
+        params.append(req.brand)
+    if req.in_stock is not None:
+        clauses.append("p.in_stock = %s")
+        params.append(req.in_stock)
+    if req.min_price_cents is not None:
+        clauses.append("p.price_cents >= %s")
+        params.append(req.min_price_cents)
+    if req.max_price_cents is not None:
+        clauses.append("p.price_cents <= %s")
+        params.append(req.max_price_cents)
+    if not clauses:
+        return "", params
+    return " AND " + " AND ".join(clauses), params
+
+
+def _row_to_candidate(row: tuple[Any, ...]) -> dict[str, Any]:
+    return {
+        "id": row[0],
+        "sku": row[1],
+        "title": row[2],
+        "brand": row[3],
+        "category": row[4],
+        "description": row[5] or "",
+        "price_cents": int(row[6]),
+        "currency": row[7],
+        "in_stock": bool(row[8]),
+        "attributes": row[9] if isinstance(row[9], dict) else {},
+        "lexical_rank": None,
+        "vector_rank": None,
+        "rrf_score": None,
+        "rerank_score": None,
+    }
+
+
+async def _lexical_search(
+    pool: AsyncConnectionPool,
+    req: SearchRequest,
+) -> tuple[list[dict[str, Any]], float]:
+    start = time.monotonic()
+    filter_sql, filter_params = _build_filter_clause(req)
+    sql = f"""
+        WITH q AS (SELECT websearch_to_tsquery('english', %s) AS query)
+        SELECT p.id, p.sku, p.title, p.brand, p.category, p.description,
+               p.price_cents, p.currency, p.in_stock, p.attributes
+        FROM products p, q
+        WHERE p.search_vector @@ q.query
+        {filter_sql}
+        ORDER BY ts_rank_cd(p.search_vector, q.query) DESC, p.id ASC
+        LIMIT %s
+    """
+    params = [req.query, *filter_params, CANDIDATE_POOL_LIMIT]
+
+    async with pool.connection() as conn:
+        async with conn.cursor() as cur:
+            await cur.execute(sql, params)
+            rows = await cur.fetchall()
+
+    candidates: list[dict[str, Any]] = []
+    for rank, row in enumerate(rows, start=1):
+        item = _row_to_candidate(row)
+        item["lexical_rank"] = rank
+        candidates.append(item)
+
+    elapsed_ms = (time.monotonic() - start) * 1000.0
+    return candidates, elapsed_ms
+
+
+async def _vector_search(
+    pool: AsyncConnectionPool,
+    req: SearchRequest,
+    query_vector: list[float],
+) -> tuple[list[dict[str, Any]], float]:
+    start = time.monotonic()
+    filter_sql, filter_params = _build_filter_clause(req)
+    sql = f"""
+        SELECT p.id, p.sku, p.title, p.brand, p.category, p.description,
+               p.price_cents, p.currency, p.in_stock, p.attributes
+        FROM product_embeddings pe
+        JOIN products p ON p.id = pe.product_id
+        WHERE TRUE
+        {filter_sql}
+        ORDER BY pe.embedding <=> %s::vector ASC, p.id ASC
+        LIMIT %s
+    """
+    params = [*filter_params, Vector(query_vector), CANDIDATE_POOL_LIMIT]
+
+    async with pool.connection() as conn:
+        async with conn.transaction():
+            async with conn.cursor() as cur:
+                await cur.execute(f"SET LOCAL hnsw.ef_search = {HNSW_EF_SEARCH}")
+                try:
+                    async with conn.transaction():
+                        await cur.execute("SET LOCAL hnsw.iterative_scan = relaxed_order")
+                except PsycopgError:
+                    logger.debug(
+                        "hnsw.iterative_scan is not supported by this pgvector version; continuing"
+                    )
+                await cur.execute(sql, params)
+                rows = await cur.fetchall()
+
+    candidates: list[dict[str, Any]] = []
+    for rank, row in enumerate(rows, start=1):
+        item = _row_to_candidate(row)
+        item["vector_rank"] = rank
+        candidates.append(item)
+
+    elapsed_ms = (time.monotonic() - start) * 1000.0
+    return candidates, elapsed_ms
+
+
+def _fuse_rrf(
+    lexical_items: list[dict[str, Any]],
+    vector_items: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    merged: dict[UUID, dict[str, Any]] = {}
+
+    for item in lexical_items:
+        product_id: UUID = item["id"]
+        entry = merged.setdefault(product_id, dict(item))
+        rank = item["lexical_rank"]
+        entry["lexical_rank"] = rank
+        entry["rrf_score"] = (entry["rrf_score"] or 0.0) + (1.0 / (RRF_K + rank))
+
+    for item in vector_items:
+        product_id = item["id"]
+        if product_id in merged:
+            entry = merged[product_id]
+        else:
+            entry = dict(item)
+            merged[product_id] = entry
+        rank = item["vector_rank"]
+        entry["vector_rank"] = rank
+        entry["rrf_score"] = (entry["rrf_score"] or 0.0) + (1.0 / (RRF_K + rank))
+
+    fused = list(merged.values())
+    fused.sort(
+        key=lambda entry: (
+            -(entry["rrf_score"] or 0.0),
+            min(
+                entry["lexical_rank"] or CANDIDATE_POOL_LIMIT + 1,
+                entry["vector_rank"] or CANDIDATE_POOL_LIMIT + 1,
+            ),
+            str(entry["id"]),
+        )
+    )
+    return fused
+
+
+def _to_result_item(candidate: dict[str, Any]) -> SearchResultItem:
+    return SearchResultItem(
+        id=candidate["id"],
+        sku=candidate["sku"],
+        title=candidate["title"],
+        brand=candidate["brand"],
+        category=candidate["category"],
+        price_cents=candidate["price_cents"],
+        currency=candidate["currency"],
+        in_stock=candidate["in_stock"],
+        attributes=candidate["attributes"],
+        lexical_rank=candidate["lexical_rank"],
+        vector_rank=candidate["vector_rank"],
+        rrf_score=round(candidate["rrf_score"], 6) if candidate["rrf_score"] is not None else None,
+        rerank_score=(
+            round(candidate["rerank_score"], 6)
+            if candidate["rerank_score"] is not None
+            else None
+        ),
+    )
+
+
+async def execute_search(
+    pool: AsyncConnectionPool,
+    embedder: EmbeddingService,
+    reranker: RerankerService,
+    req: SearchRequest,
+) -> SearchResponse:
+    total_start = time.monotonic()
+    timings = SearchTimings()
+
+    query_vector: list[float] | None = None
+    if req.mode in ("hybrid", "vector"):
+        embed_start = time.monotonic()
+        query_vector = await asyncio.to_thread(embedder.embed_query, req.query)
+        timings.embed_ms = round((time.monotonic() - embed_start) * 1000.0, 2)
+
+    lexical_items: list[dict[str, Any]] = []
+    vector_items: list[dict[str, Any]] = []
+
+    if req.mode == "hybrid":
+        assert query_vector is not None
+        (lexical_items, lex_ms), (vector_items, vec_ms) = await asyncio.gather(
+            _lexical_search(pool, req),
+            _vector_search(pool, req, query_vector),
+        )
+        timings.lexical_ms = round(lex_ms, 2)
+        timings.vector_ms = round(vec_ms, 2)
+
+        fusion_start = time.monotonic()
+        candidates = _fuse_rrf(lexical_items, vector_items)
+        timings.fusion_ms = round((time.monotonic() - fusion_start) * 1000.0, 2)
+    elif req.mode == "lexical":
+        candidates, lex_ms = await _lexical_search(pool, req)
+        timings.lexical_ms = round(lex_ms, 2)
+    else:
+        assert query_vector is not None
+        candidates, vec_ms = await _vector_search(pool, req, query_vector)
+        timings.vector_ms = round(vec_ms, 2)
+
+    total_candidates = len(candidates)
+
+    reranked = False
+    if req.enable_rerank and candidates:
+        rerank_start = time.monotonic()
+        finalists = candidates[:RERANK_TOP_N]
+        candidates = await asyncio.to_thread(
+            reranker.rerank,
+            req.query,
+            finalists,
+            req.limit,
+        )
+        timings.rerank_ms = round((time.monotonic() - rerank_start) * 1000.0, 2)
+        reranked = True
+    else:
+        candidates = candidates[: req.limit]
+
+    timings.total_ms = round((time.monotonic() - total_start) * 1000.0, 2)
+    return SearchResponse(
+        query=req.query,
+        mode=req.mode,
+        reranked=reranked,
+        total_candidates=total_candidates,
+        timings_ms=timings,
+        results=[_to_result_item(item) for item in candidates],
+    )

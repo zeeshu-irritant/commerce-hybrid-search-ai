@@ -46,5 +46,24 @@ services:
       - "4317:4317"
       - "4318:4318"
 
+  ai-search-python:
+    build: ./services/ai-search-python
+    container_name: commerce-ai-search
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://commerce_user:commerce_password@postgres:5432/commerce
+      AWS_REGION: ap-south-1
+      AWS_SQS_ENDPOINT: http://localstack:4566
+      SQS_CATALOG_EVENTS_QUEUE_URL: http://localstack:4566/000000000000/catalog-events
+    depends_on:
+      postgres:
+        condition: service_healthy
+      localstack:
+        condition: service_started
+    volumes:
+      - hf_cache:/root/.cache/huggingface
+
 volumes:
   pgdata:
+  hf_cache:

@@ -1,0 +1,26 @@
+[project]
+name = "ai-search-python"
+version = "0.1.0"
+description = "Hybrid search, reranking, grounded RAG, and embedding worker service"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "pydantic-settings",
+    "psycopg[binary,pool]",
+    "pgvector",
+    "boto3",
+    "sentence-transformers",
+    "torch",
+]
+
+[tool.uv]
+package = false
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
