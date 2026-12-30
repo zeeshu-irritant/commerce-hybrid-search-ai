@@ -1,0 +1,2367 @@
+{
+  "metadata": {
+    "generated_at": "2026-12-30T13:51:54.350877+00:00",
+    "qrels_path": "eval/qrels.json",
+    "judge_model": "gemini-3.5-flash-lite",
+    "pool_depth": 10,
+    "query_count": 25,
+    "total_judgments": 365,
+    "k": 10,
+    "search_url": "http://host.docker.internal:8000/internal/search",
+    "catalog_stats": {
+      "products_count": 20001,
+      "embeddings_count": 20001
+    }
+  },
+  "configurations": {
+    "lexical": {
+      "name": "lexical",
+      "mode": "lexical",
+      "enable_rerank": false,
+      "k": 10,
+      "query_count": 25,
+      "ndcg_at_k": 0.5449,
+      "ndcg_scorable_count": 23,
+      "excluded_no_relevant_ids": [
+        "q08",
+        "q14"
+      ],
+      "mrr_at_k": 0.6515,
+      "mrr_scorable_count": 22,
+      "recall_at_k": 0.4571,
+      "recall_scorable_count": 22,
+      "excluded_no_high_relevant_ids": [
+        "q04",
+        "q08",
+        "q14"
+      ],
+      "zero_result_count": 6,
+      "zero_result_rate": 0.24,
+      "client_latency_ms": {
+        "mean": 8.9,
+        "p50": 6.41,
+        "p95": 16.0
+      },
+      "server_total_ms": {
+        "mean": 3.59,
+        "p50": 2.88,
+        "p95": 9.62
+      },
+      "stage_means_ms": {
+        "embed_ms": 0.0,
+        "lexical_ms": 3.54,
+        "vector_ms": 0.0,
+        "fusion_ms": 0.0,
+        "rerank_ms": 0.0
+      }
+    },
+    "vector": {
+      "name": "vector",
+      "mode": "vector",
+      "enable_rerank": false,
+      "k": 10,
+      "query_count": 25,
+      "ndcg_at_k": 0.8436,
+      "ndcg_scorable_count": 23,
+      "excluded_no_relevant_ids": [
+        "q08",
+        "q14"
+      ],
+      "mrr_at_k": 0.9307,
+      "mrr_scorable_count": 22,
+      "recall_at_k": 0.8043,
+      "recall_scorable_count": 22,
+      "excluded_no_high_relevant_ids": [
+        "q04",
+        "q08",
+        "q14"
+      ],
+      "zero_result_count": 0,
+      "zero_result_rate": 0.0,
+      "client_latency_ms": {
+        "mean": 52.13,
+        "p50": 37.03,
+        "p95": 115.88
+      },
+      "server_total_ms": {
+        "mean": 39.73,
+        "p50": 31.99,
+        "p95": 95.76
+      },
+      "stage_means_ms": {
+        "embed_ms": 17.42,
+        "lexical_ms": 0.0,
+        "vector_ms": 22.2,
+        "fusion_ms": 0.0,
+        "rerank_ms": 0.0
+      }
+    },
+    "hybrid_rrf": {
+      "name": "hybrid_rrf",
+      "mode": "hybrid",
+      "enable_rerank": false,
+      "k": 10,
+      "query_count": 25,
+      "ndcg_at_k": 0.863,
+      "ndcg_scorable_count": 23,
+      "excluded_no_relevant_ids": [
+        "q08",
+        "q14"
+      ],
+      "mrr_at_k": 0.8952,
+      "mrr_scorable_count": 22,
+      "recall_at_k": 0.8293,
+      "recall_scorable_count": 22,
+      "excluded_no_high_relevant_ids": [
+        "q04",
+        "q08",
+        "q14"
+      ],
+      "zero_result_count": 0,
+      "zero_result_rate": 0.0,
+      "client_latency_ms": {
+        "mean": 36.98,
+        "p50": 27.89,
+        "p95": 73.62
+      },
+      "server_total_ms": {
+        "mean": 24.34,
+        "p50": 22.19,
+        "p95": 34.57
+      },
+      "stage_means_ms": {
+        "embed_ms": 16.47,
+        "lexical_ms": 2.71,
+        "vector_ms": 7.25,
+        "fusion_ms": 0.16,
+        "rerank_ms": 0.0
+      }
+    },
+    "hybrid_rerank": {
+      "name": "hybrid_rerank",
+      "mode": "hybrid",
+      "enable_rerank": true,
+      "k": 10,
+      "query_count": 25,
+      "ndcg_at_k": 0.8684,
+      "ndcg_scorable_count": 23,
+      "excluded_no_relevant_ids": [
+        "q08",
+        "q14"
+      ],
+      "mrr_at_k": 0.8474,
+      "mrr_scorable_count": 22,
+      "recall_at_k": 0.8476,
+      "recall_scorable_count": 22,
+      "excluded_no_high_relevant_ids": [
+        "q04",
+        "q08",
+        "q14"
+      ],
+      "zero_result_count": 0,
+      "zero_result_rate": 0.0,
+      "client_latency_ms": {
+        "mean": 207.45,
+        "p50": 200.11,
+        "p95": 268.08
+      },
+      "server_total_ms": {
+        "mean": 202.51,
+        "p50": 195.31,
+        "p95": 263.3
+      },
+      "stage_means_ms": {
+        "embed_ms": 18.68,
+        "lexical_ms": 2.55,
+        "vector_ms": 7.54,
+        "fusion_ms": 0.18,
+        "rerank_ms": 175.6
+      }
+    }
+  },
+  "lifts": {
+    "hybrid_rerank_vs_lexical": {
+      "ndcg_pct": 59.37,
+      "mrr_pct": 30.07,
+      "recall_pct": 85.43
+    },
+    "hybrid_rerank_vs_vector": {
+      "ndcg_pct": 2.94,
+      "mrr_pct": -8.95,
+      "recall_pct": 5.38
+    }
+  },
+  "query_type_breakdown": {
+    "semantic": {
+      "total_queries": 6,
+      "ndcg_scorable_count": 6,
+      "ndcg_by_config": {
+        "lexical": 0.3322,
+        "vector": 0.8111,
+        "hybrid_rrf": 0.8356,
+        "hybrid_rerank": 0.7792
+      }
+    },
+    "keyword": {
+      "total_queries": 6,
+      "ndcg_scorable_count": 5,
+      "ndcg_by_config": {
+        "lexical": 0.876,
+        "vector": 0.9247,
+        "hybrid_rrf": 0.949,
+        "hybrid_rerank": 0.9655
+      }
+    },
+    "spec_filtered": {
+      "total_queries": 7,
+      "ndcg_scorable_count": 7,
+      "ndcg_by_config": {
+        "lexical": 0.7762,
+        "vector": 0.8635,
+        "hybrid_rrf": 0.9179,
+        "hybrid_rerank": 0.9168
+      }
+    },
+    "natural_language": {
+      "total_queries": 6,
+      "ndcg_scorable_count": 5,
+      "ndcg_by_config": {
+        "lexical": 0.145,
+        "vector": 0.7739,
+        "hybrid_rrf": 0.7331,
+        "hybrid_rerank": 0.8107
+      }
+    }
+  },
+  "gateway_cache": {
+    "gateway_url": "http://host.docker.internal:8080/api/v1/search",
+    "mode": "hybrid",
+    "enable_rerank": true,
+    "k": 10,
+    "pass_1_cold": {
+      "pass": "cold_miss",
+      "query_count": 25,
+      "mean_ms": 230.82,
+      "p50_ms": 219.27,
+      "p95_ms": 308.35,
+      "cache_hits": 0,
+      "cache_hit_rate": 0.0,
+      "degraded_count": 0
+    },
+    "pass_2_warm": {
+      "pass": "warm_cache_hit",
+      "query_count": 25,
+      "mean_ms": 7.38,
+      "p50_ms": 7.17,
+      "p95_ms": 9.45,
+      "cache_hits": 25,
+      "cache_hit_rate": 1.0,
+      "degraded_count": 0
+    }
+  },
+  "per_query": {
+    "lexical": {
+      "q01": {
+        "query": "compact fast charger for laptop",
+        "query_type": "semantic",
+        "result_count": 10,
+        "ndcg_at_k": 0.5147,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.4286,
+        "client_latency_ms": 10.11,
+        "server_total_ms": 3.32,
+        "top_skus": [
+          "B09KY4D7RJ",
+          "B096X2Z1KH",
+          "B0B1GZFYGK",
+          "B0BHWV217S",
+          "B0936X8RDR",
+          "B0BSLFM7YD",
+          "B0989JNGD7",
+          "B097DJKPZH",
+          "B0C1B9TW7G",
+          "B07WDYX73M"
+        ]
+      },
+      "q02": {
+        "query": "wireless bluetooth earbuds",
+        "query_type": "keyword",
+        "result_count": 10,
+        "ndcg_at_k": 1.0,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.5882,
+        "client_latency_ms": 11.93,
+        "server_total_ms": 7.93,
+        "top_skus": [
+          "B09DB8XK9Y",
+          "B0BC82D47P",
+          "B0BLCGPBDM",
+          "B09GRW9KJW",
+          "B0BL79KPTX",
+          "B0C4FBB8LN",
+          "B0B2ZKXZZT",
+          "B0BN6MVJK6",
+          "B0B572P5SF",
+          "B09D8VNMVL"
+        ]
+      },
+      "q03": {
+        "query": "noise cancelling headphones",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.7858,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.6667,
+        "client_latency_ms": 16.53,
+        "server_total_ms": 12.33,
+        "top_skus": [
+          "B0B3LXYHVH",
+          "B09414PJ6Q",
+          "B09G2F6G6L",
+          "B09GV2PSSP",
+          "B07T2FGG2Z",
+          "B09T77MS2W",
+          "B09KT4P3M1",
+          "B09QSNNBBV",
+          "B08KDML9NQ",
+          "B08CPLS21L"
+        ]
+      },
+      "q04": {
+        "query": "quiet wireless mouse for small hands",
+        "query_type": "natural_language",
+        "result_count": 0,
+        "ndcg_at_k": 0.0,
+        "mrr_at_k": null,
+        "recall_at_k": null,
+        "client_latency_ms": 3.96,
+        "server_total_ms": 1.17,
+        "top_skus": []
+      },
+      "q05": {
+        "query": "protective travel case for DSLR camera lens",
+        "query_type": "semantic",
+        "result_count": 2,
+        "ndcg_at_k": 0.2192,
+        "mrr_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "client_latency_ms": 4.25,
+        "server_total_ms": 1.63,
+        "top_skus": [
+          "B00GU03TOS",
+          "B07MGZCB1K"
+        ]
+      },
+      "q06": {
+        "query": "USB-C hub HDMI adapter",
+        "query_type": "keyword",
+        "result_count": 10,
+        "ndcg_at_k": 1.0,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.7692,
+        "client_latency_ms": 7.89,
+        "server_total_ms": 4.59,
+        "top_skus": [
+          "B0BBQH1P77",
+          "B08KCB34B3",
+          "B09C5MXBLN",
+          "B08SM393WB",
+          "B00YT6NT22",
+          "B0BW31ZWMF",
+          "B0C49ZT56G",
+          "B09DK5J95L",
+          "B07JF9DP5V",
+          "B0B2LL4WQR"
+        ]
+      },
+      "q07": {
+        "query": "external SSD drive",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.9155,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.8333,
+        "client_latency_ms": 6.21,
+        "server_total_ms": 3.01,
+        "top_skus": [
+          "B09GY8H92J",
+          "B09FJMGHCW",
+          "B08YP6DN1P",
+          "B0BFC8YVPY",
+          "B0BB8JB7MC",
+          "B09Y19T2NZ",
+          "B08FYDRM2B",
+          "B0BPH2B91D",
+          "B08P7WS899",
+          "B0BXD2863F"
+        ]
+      },
+      "q08": {
+        "query": "something to mount my phone securely in the car dashboard",
+        "query_type": "natural_language",
+        "result_count": 0,
+        "ndcg_at_k": null,
+        "mrr_at_k": null,
+        "recall_at_k": null,
+        "client_latency_ms": 4.67,
+        "server_total_ms": 1.66,
+        "top_skus": []
+      },
+      "q09": {
+        "query": "waterproof bluetooth speaker for shower",
+        "query_type": "semantic",
+        "result_count": 10,
+        "ndcg_at_k": 1.0,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 6.51,
+        "server_total_ms": 3.03,
+        "top_skus": [
+          "B0B6D8SM9Q",
+          "B09BQLH567",
+          "B08MQ8KLMF",
+          "B0BDQK1TN3",
+          "B00HWSXXEI",
+          "B0BG2S8C39",
+          "B0BFMW96F3",
+          "B0BRBRYQ2G",
+          "B0B3GNJS9L",
+          "B0B1TP23DX"
+        ]
+      },
+      "q10": {
+        "query": "mechanical gaming keyboard",
+        "query_type": "keyword",
+        "result_count": 10,
+        "ndcg_at_k": 0.8142,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.7143,
+        "client_latency_ms": 6.41,
+        "server_total_ms": 3.23,
+        "top_skus": [
+          "B09CTNCBFG",
+          "B07BRX2XMV",
+          "B0BKCFNSTK",
+          "B0BD7WV7VR",
+          "B08937TZG8",
+          "B08YJWHM76",
+          "B0C1F73J5M",
+          "B08JLV2F1T",
+          "B0BRHCJV9Q",
+          "B0BKPJ33TC"
+        ]
+      },
+      "q11": {
+        "query": "tripod stand",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.6676,
+        "mrr_at_k": 0.3333,
+        "recall_at_k": 0.5714,
+        "client_latency_ms": 8.35,
+        "server_total_ms": 4.72,
+        "top_skus": [
+          "B08CZBQNSC",
+          "B08YN56HLK",
+          "B09TFN1SYS",
+          "B0C4B6C6NL",
+          "B00HHL9PL0",
+          "B07GTX1VM7",
+          "B0899WPT5Q",
+          "B07XBX1JJ6",
+          "B09XXBYG3H",
+          "B09YHBTTKT"
+        ]
+      },
+      "q12": {
+        "query": "help boost weak wifi signal in an upstairs bedroom",
+        "query_type": "natural_language",
+        "result_count": 0,
+        "ndcg_at_k": 0.0,
+        "mrr_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "client_latency_ms": 4.11,
+        "server_total_ms": 1.38,
+        "top_skus": []
+      },
+      "q13": {
+        "query": "portable backup power for long flights",
+        "query_type": "semantic",
+        "result_count": 0,
+        "ndcg_at_k": 0.0,
+        "mrr_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "client_latency_ms": 48.16,
+        "server_total_ms": 1.42,
+        "top_skus": []
+      },
+      "q14": {
+        "query": "screen protector iPhone tempered glass",
+        "query_type": "keyword",
+        "result_count": 1,
+        "ndcg_at_k": null,
+        "mrr_at_k": null,
+        "recall_at_k": null,
+        "client_latency_ms": 4.43,
+        "server_total_ms": 1.34,
+        "top_skus": [
+          "B07FYS6MTC"
+        ]
+      },
+      "q15": {
+        "query": "charging cable",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 1.0,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.5882,
+        "client_latency_ms": 13.88,
+        "server_total_ms": 9.23,
+        "top_skus": [
+          "B07DGM56DH",
+          "B0C5XHYGGJ",
+          "B07W6JZWPQ",
+          "B0BZZFPYQT",
+          "B09DBJCJ5Z",
+          "B0856Y5T85",
+          "B097DFYY7G",
+          "B0C3ZV9NNY",
+          "B09X1NC7P1",
+          "B099FMKZCD"
+        ]
+      },
+      "q16": {
+        "query": "soundbar speaker",
+        "query_type": "spec_filtered",
+        "result_count": 2,
+        "ndcg_at_k": 0.3706,
+        "mrr_at_k": 0.5,
+        "recall_at_k": 0.5,
+        "client_latency_ms": 4.57,
+        "server_total_ms": 1.71,
+        "top_skus": [
+          "B07BHFVHQ2",
+          "B0BV2M6H6H"
+        ]
+      },
+      "q17": {
+        "query": "keep my laptop cool while gaming for hours",
+        "query_type": "natural_language",
+        "result_count": 6,
+        "ndcg_at_k": 0.1538,
+        "mrr_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "client_latency_ms": 6.36,
+        "server_total_ms": 2.15,
+        "top_skus": [
+          "B0BVRR12VV",
+          "B08FPXS834",
+          "B08QH2TTMR",
+          "B08F3Z6WVL",
+          "B09N17P7XS",
+          "B08DRK4KWW"
+        ]
+      },
+      "q18": {
+        "query": "keep curly hair frizz free in humidity",
+        "query_type": "semantic",
+        "result_count": 0,
+        "ndcg_at_k": 0.0,
+        "mrr_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "client_latency_ms": 3.78,
+        "server_total_ms": 1.13,
+        "top_skus": []
+      },
+      "q19": {
+        "query": "hyaluronic acid facial serum",
+        "query_type": "keyword",
+        "result_count": 8,
+        "ndcg_at_k": 0.5656,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.4286,
+        "client_latency_ms": 6.15,
+        "server_total_ms": 2.48,
+        "top_skus": [
+          "B07PNNN9PV",
+          "B08X8NN9DC",
+          "B0C4LR3NZT",
+          "B07Y5PGF8R",
+          "B07BTSMXLT",
+          "B07FBKKVMJ",
+          "B00JJV1Q72",
+          "B00ITX69CS"
+        ]
+      },
+      "q20": {
+        "query": "moisturizer cream",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.7806,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.6667,
+        "client_latency_ms": 13.51,
+        "server_total_ms": 9.72,
+        "top_skus": [
+          "B01IAE1UVA",
+          "B082W83KLH",
+          "B0948Z6CGC",
+          "B0009ET4SG",
+          "B00N2DNLV2",
+          "B00FPE6UH8",
+          "B01H7XLXY4",
+          "B00IYYLGQQ",
+          "B07RYFH668",
+          "B09BFHR5XT"
+        ]
+      },
+      "q21": {
+        "query": "gentle cleanser for sensitive dry skin",
+        "query_type": "natural_language",
+        "result_count": 10,
+        "ndcg_at_k": 0.5714,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.5,
+        "client_latency_ms": 7.1,
+        "server_total_ms": 3.28,
+        "top_skus": [
+          "B0BQ4LFZQJ",
+          "B00PEU5D1W",
+          "B008P06GSC",
+          "B01CPU9U3U",
+          "B08PVWB5XP",
+          "B00IXXXC2E",
+          "B000K7IVAE",
+          "B01EUISB9Y",
+          "B08415FNQ8",
+          "B0B7BTFBMT"
+        ]
+      },
+      "q22": {
+        "query": "give thin eyelashes more length and volume",
+        "query_type": "semantic",
+        "result_count": 2,
+        "ndcg_at_k": 0.2594,
+        "mrr_at_k": 0.5,
+        "recall_at_k": 0.1667,
+        "client_latency_ms": 5.06,
+        "server_total_ms": 1.72,
+        "top_skus": [
+          "B09BTDFZL5",
+          "B0B2C5MH68"
+        ]
+      },
+      "q23": {
+        "query": "matte liquid lipstick",
+        "query_type": "keyword",
+        "result_count": 10,
+        "ndcg_at_k": 1.0,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.8333,
+        "client_latency_ms": 7.06,
+        "server_total_ms": 3.21,
+        "top_skus": [
+          "B09LPZBRM1",
+          "B0BC1RS4HN",
+          "B07J49V3H1",
+          "B08FZJR17J",
+          "B09NYD16C9",
+          "B09NYH844B",
+          "B09NYDH5BQ",
+          "B072JG9WW8",
+          "B08TY8G5SM",
+          "B07LC4HJYT"
+        ]
+      },
+      "q24": {
+        "query": "makeup brush set",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.9134,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.8,
+        "client_latency_ms": 6.47,
+        "server_total_ms": 2.88,
+        "top_skus": [
+          "B014C6NF54",
+          "B07YG4PRTN",
+          "B09X18HLPX",
+          "B018U5HKKY",
+          "B08HH2TJ5Y",
+          "B08HNBXWWF",
+          "B092J9PSYB",
+          "B078PJDX3L",
+          "B09ZQTRVPQ",
+          "B0B68NKTC4"
+        ]
+      },
+      "q25": {
+        "query": "soothe irritated scalp and reduce dry flakes",
+        "query_type": "natural_language",
+        "result_count": 0,
+        "ndcg_at_k": 0.0,
+        "mrr_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "client_latency_ms": 5.15,
+        "server_total_ms": 1.59,
+        "top_skus": []
+      }
+    },
+    "vector": {
+      "q01": {
+        "query": "compact fast charger for laptop",
+        "query_type": "semantic",
+        "result_count": 10,
+        "ndcg_at_k": 0.6771,
+        "mrr_at_k": 0.3333,
+        "recall_at_k": 0.7143,
+        "client_latency_ms": 36.15,
+        "server_total_ms": 31.55,
+        "top_skus": [
+          "B09MFFZ16R",
+          "B07KG3G5TK",
+          "B0BYSPM9ZH",
+          "B08N1BZLP3",
+          "B08W486TDH",
+          "B09WVKLXL8",
+          "B008FPY1VG",
+          "B00HWIPU2G",
+          "B07WZT643Q",
+          "B0936X8RDR"
+        ]
+      },
+      "q02": {
+        "query": "wireless bluetooth earbuds",
+        "query_type": "keyword",
+        "result_count": 10,
+        "ndcg_at_k": 1.0,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.5882,
+        "client_latency_ms": 36.63,
+        "server_total_ms": 32.18,
+        "top_skus": [
+          "B0C58R2R5V",
+          "B0BC82D47P",
+          "B0B2ZKXZZT",
+          "B09MV384FL",
+          "B0B572P5SF",
+          "B0BV1Q85TF",
+          "B0C4FBB8LN",
+          "B0BMVWWP2B",
+          "B0C1VBSGM2",
+          "B0C3V74NBX"
+        ]
+      },
+      "q03": {
+        "query": "noise cancelling headphones",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.8857,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.7778,
+        "client_latency_ms": 172.6,
+        "server_total_ms": 123.96,
+        "top_skus": [
+          "B0B3LXYHVH",
+          "B09GV2PSSP",
+          "B0BN6MVJK6",
+          "B0BRNCNSRT",
+          "B09HSL3QRG",
+          "B09G2F6G6L",
+          "B09T77MS2W",
+          "B09Y5TRV87",
+          "B08S7167XT",
+          "B09JC8V5VN"
+        ]
+      },
+      "q04": {
+        "query": "quiet wireless mouse for small hands",
+        "query_type": "natural_language",
+        "result_count": 10,
+        "ndcg_at_k": 0.7609,
+        "mrr_at_k": null,
+        "recall_at_k": null,
+        "client_latency_ms": 32.15,
+        "server_total_ms": 28.67,
+        "top_skus": [
+          "B0BGSY4VZP",
+          "B07R32PZZ6",
+          "B0B913XQX7",
+          "B0BJ2VD62T",
+          "B0BFQDVY25",
+          "B09NZNFZ14",
+          "B09Z6KMDLN",
+          "B0BLYQKFM6",
+          "B0BN3CCZB2",
+          "B0B12G5Z92"
+        ]
+      },
+      "q05": {
+        "query": "protective travel case for DSLR camera lens",
+        "query_type": "semantic",
+        "result_count": 10,
+        "ndcg_at_k": 0.3984,
+        "mrr_at_k": 0.1429,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 44.58,
+        "server_total_ms": 40.76,
+        "top_skus": [
+          "B008CJWEZ0",
+          "B078KKTNCM",
+          "B01M2X91M9",
+          "B00D49VZJO",
+          "B08P3VMW76",
+          "B079RMPZB6",
+          "B094CW7BV4",
+          "B0012GE5CA",
+          "B07DDP83NL",
+          "B00065WNRW"
+        ]
+      },
+      "q06": {
+        "query": "USB-C hub HDMI adapter",
+        "query_type": "keyword",
+        "result_count": 10,
+        "ndcg_at_k": 0.8845,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.6154,
+        "client_latency_ms": 39.82,
+        "server_total_ms": 35.97,
+        "top_skus": [
+          "B07JF9DP5V",
+          "B0BW31ZWMF",
+          "B0BHQ6XCK1",
+          "B09D7PZFWP",
+          "B0BMZQVNLV",
+          "B09R45WGHY",
+          "B08KCB34B3",
+          "B09C5MXBLN",
+          "B0BBQH1P77",
+          "B075SWXHP9"
+        ]
+      },
+      "q07": {
+        "query": "external SSD drive",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.6831,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.5,
+        "client_latency_ms": 118.47,
+        "server_total_ms": 71.01,
+        "top_skus": [
+          "B0BB8JB7MC",
+          "B09FJMGHCW",
+          "B07784F87W",
+          "B08VN653C5",
+          "B0B541WZC2",
+          "B082RSJY2N",
+          "B08N6WN124",
+          "B088WYBF54",
+          "B08YP6DN1P",
+          "B08TBVBZ42"
+        ]
+      },
+      "q08": {
+        "query": "something to mount my phone securely in the car dashboard",
+        "query_type": "natural_language",
+        "result_count": 10,
+        "ndcg_at_k": null,
+        "mrr_at_k": null,
+        "recall_at_k": null,
+        "client_latency_ms": 39.79,
+        "server_total_ms": 36.04,
+        "top_skus": [
+          "B078P1WC6W",
+          "B0BDK2R38M",
+          "B09MK5PZ31",
+          "B092CRQTSP",
+          "B07H1LH4NL",
+          "B01F4JV2WQ",
+          "B014XB18KM",
+          "B00CJEVKJA",
+          "B00B5T4EXY",
+          "B07VF9NFVZ"
+        ]
+      },
+      "q09": {
+        "query": "waterproof bluetooth speaker for shower",
+        "query_type": "semantic",
+        "result_count": 10,
+        "ndcg_at_k": 0.9327,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.875,
+        "client_latency_ms": 27.81,
+        "server_total_ms": 24.16,
+        "top_skus": [
+          "B0B6D8SM9Q",
+          "B09BQLH567",
+          "B0BFMW96F3",
+          "B00HWSXXEI",
+          "B08HMMB7J5",
+          "B0BRBRYQ2G",
+          "B0BNY1L4JP",
+          "B0BDQK1TN3",
+          "B0BG2S8C39",
+          "B088B9Q1QM"
+        ]
+      },
+      "q10": {
+        "query": "mechanical gaming keyboard",
+        "query_type": "keyword",
+        "result_count": 10,
+        "ndcg_at_k": 0.9009,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.8571,
+        "client_latency_ms": 28.65,
+        "server_total_ms": 25.32,
+        "top_skus": [
+          "B09CTNCBFG",
+          "B08YJWHM76",
+          "B0BHSJDZMY",
+          "B0BKPJ33TC",
+          "B095P1L45N",
+          "B07BRX2XMV",
+          "B07ZF7CT86",
+          "B07X4WK91V",
+          "B09X9BNL7K",
+          "B097TMGS6Z"
+        ]
+      },
+      "q11": {
+        "query": "tripod stand",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.9643,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 37.03,
+        "server_total_ms": 33.71,
+        "top_skus": [
+          "B07PVF6S4L",
+          "B09TFN1SYS",
+          "B08Z499ZN3",
+          "B00HHL9PL0",
+          "B07GTX1VM7",
+          "B0B9BPRMGH",
+          "B0C4B6C6NL",
+          "B06XQJ32X3",
+          "B07XBX1JJ6",
+          "B07CZ7CNRC"
+        ]
+      },
+      "q12": {
+        "query": "help boost weak wifi signal in an upstairs bedroom",
+        "query_type": "natural_language",
+        "result_count": 10,
+        "ndcg_at_k": 0.9217,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.8889,
+        "client_latency_ms": 45.86,
+        "server_total_ms": 42.57,
+        "top_skus": [
+          "B0C65RFZ5J",
+          "B0C6FHWXT6",
+          "B0C4J61JNK",
+          "B09VPPV8HP",
+          "B0BTVS8SNS",
+          "B09V6VVZ4N",
+          "B01M15OXEW",
+          "B01JOFIBV6",
+          "B0BWY5MNCR",
+          "B0BJJ4JZX9"
+        ]
+      },
+      "q13": {
+        "query": "portable backup power for long flights",
+        "query_type": "semantic",
+        "result_count": 10,
+        "ndcg_at_k": 0.9448,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 30.63,
+        "server_total_ms": 27.22,
+        "top_skus": [
+          "B076VP29T1",
+          "B079Z981R2",
+          "B07RS2G6TZ",
+          "B08LD9NGQ2",
+          "B07S4KJV6W",
+          "B0BWWYXPB6",
+          "B0000EZQ4G",
+          "B0BVMJ56N6",
+          "B0B4GK7GNQ",
+          "B07845JD34"
+        ]
+      },
+      "q14": {
+        "query": "screen protector iPhone tempered glass",
+        "query_type": "keyword",
+        "result_count": 10,
+        "ndcg_at_k": null,
+        "mrr_at_k": null,
+        "recall_at_k": null,
+        "client_latency_ms": 26.22,
+        "server_total_ms": 22.78,
+        "top_skus": [
+          "B07QB4JJV6",
+          "B07FYS6MTC",
+          "B0B9GX98SX",
+          "B0BPMNM5J3",
+          "B07D2J54DH",
+          "B07KTPPFPT",
+          "B0BPMJ6FKN",
+          "B0BPFZ3HGK",
+          "B0BN51N18K",
+          "B09GBLFG9B"
+        ]
+      },
+      "q15": {
+        "query": "charging cable",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 1.0,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.5882,
+        "client_latency_ms": 30.45,
+        "server_total_ms": 27.25,
+        "top_skus": [
+          "B0842TM2LP",
+          "B0C68S5HBT",
+          "B099FMKZCD",
+          "B0BR6ZF28J",
+          "B08HLR6QKZ",
+          "B07YZ77KTJ",
+          "B0BZZY2Z83",
+          "B084HKBMY1",
+          "B09X1NC7P1",
+          "B0BZZFPYQT"
+        ]
+      },
+      "q16": {
+        "query": "soundbar speaker",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.8674,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 24.4,
+        "server_total_ms": 20.82,
+        "top_skus": [
+          "B0BV2M6H6H",
+          "B004FV4ROA",
+          "B00A6THUHQ",
+          "B0BPLD4VK9",
+          "B0C3GVT7KY",
+          "B09Z4TZQB2",
+          "B09FQMRHKT",
+          "B00IKAFEQM",
+          "B07WTXJNTT",
+          "B00378PMUA"
+        ]
+      },
+      "q17": {
+        "query": "keep my laptop cool while gaming for hours",
+        "query_type": "natural_language",
+        "result_count": 10,
+        "ndcg_at_k": 0.8067,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 73.67,
+        "server_total_ms": 29.36,
+        "top_skus": [
+          "B002FB654W",
+          "B07CS75Y88",
+          "B08DRK4KWW",
+          "B088CT9TKF",
+          "B07BMZHGDV",
+          "B0BBWTJNNF",
+          "B0BGGR6K4M",
+          "B0032R6CPU",
+          "B002ZUUB2U",
+          "B0B1PTTZY2"
+        ]
+      },
+      "q18": {
+        "query": "keep curly hair frizz free in humidity",
+        "query_type": "semantic",
+        "result_count": 10,
+        "ndcg_at_k": 0.9643,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 55.08,
+        "server_total_ms": 50.58,
+        "top_skus": [
+          "B0C7LH5MP5",
+          "B01BV3GBFM",
+          "B00UK5YWMM",
+          "B00WAOH7NW",
+          "B07PQTBRZ2",
+          "B01BV3G3OQ",
+          "B08HGQ6GHN",
+          "B07RY6BQVZ",
+          "B00IAAO4QS",
+          "B09D8RX13D"
+        ]
+      },
+      "q19": {
+        "query": "hyaluronic acid facial serum",
+        "query_type": "keyword",
+        "result_count": 10,
+        "ndcg_at_k": 0.9755,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 49.09,
+        "server_total_ms": 44.61,
+        "top_skus": [
+          "B07Y5PGF8R",
+          "B019D1XQ4S",
+          "B08X8NN9DC",
+          "B07PNNN9PV",
+          "B088FXWCTF",
+          "B0979C2GB1",
+          "B09HNCVHNS",
+          "B07XKWJRWQ",
+          "B00YZ3AB66",
+          "B0891M9C1W"
+        ]
+      },
+      "q20": {
+        "query": "moisturizer cream",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.7074,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.5556,
+        "client_latency_ms": 105.5,
+        "server_total_ms": 101.95,
+        "top_skus": [
+          "B08YK8B89C",
+          "B07NWY2RWM",
+          "B08NSZ55RX",
+          "B07FWC7Y1J",
+          "B0009ET4SG",
+          "B01H7XLXY4",
+          "B072379PFP",
+          "B08F2ZJP48",
+          "B08543ZBL8",
+          "B000R8XDDQ"
+        ]
+      },
+      "q21": {
+        "query": "gentle cleanser for sensitive dry skin",
+        "query_type": "natural_language",
+        "result_count": 10,
+        "ndcg_at_k": 0.4469,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.25,
+        "client_latency_ms": 36.91,
+        "server_total_ms": 33.15,
+        "top_skus": [
+          "B07X3RJN9L",
+          "B008P06GSC",
+          "B09FWC3QZG",
+          "B08YNNPJXQ",
+          "B07BVYZR3B",
+          "B00I3PRAR0",
+          "B01IWLZSLO",
+          "B08SQKBBP8",
+          "B09KYJJ3D5",
+          "B07PW5T549"
+        ]
+      },
+      "q22": {
+        "query": "give thin eyelashes more length and volume",
+        "query_type": "semantic",
+        "result_count": 10,
+        "ndcg_at_k": 0.9495,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 79.22,
+        "server_total_ms": 31.99,
+        "top_skus": [
+          "B08MRRNL18",
+          "B0B2C5MH68",
+          "B0B5XFVSXY",
+          "B09G9GTVQV",
+          "B07SSWWR3N",
+          "B00AWQUB4M",
+          "B01M2AGU0W",
+          "B093H8ZWM9",
+          "B00KDIW98K",
+          "B07ZRTPCJ9"
+        ]
+      },
+      "q23": {
+        "query": "matte liquid lipstick",
+        "query_type": "keyword",
+        "result_count": 10,
+        "ndcg_at_k": 0.8624,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.5833,
+        "client_latency_ms": 69.12,
+        "server_total_ms": 21.84,
+        "top_skus": [
+          "B0BC1RS4HN",
+          "B09LPZBRM1",
+          "B072JG9WW8",
+          "B08GZ55PQ3",
+          "B07LC43TXZ",
+          "B07J49V3H1",
+          "B078HXXG8H",
+          "B00TBXUXPO",
+          "B07LC4HJYT",
+          "B018WCSZZ4"
+        ]
+      },
+      "q24": {
+        "query": "makeup brush set",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.9364,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.9,
+        "client_latency_ms": 35.19,
+        "server_total_ms": 31.78,
+        "top_skus": [
+          "B014C6NF54",
+          "B09X18HLPX",
+          "B092J9PSYB",
+          "B07G19ZXWB",
+          "B08HH2TJ5Y",
+          "B018U5HKKY",
+          "B07YG4PRTN",
+          "B078PJDX3L",
+          "B077MBSMNH",
+          "B076Z7K7ML"
+        ]
+      },
+      "q25": {
+        "query": "soothe irritated scalp and reduce dry flakes",
+        "query_type": "natural_language",
+        "result_count": 10,
+        "ndcg_at_k": 0.9331,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 28.29,
+        "server_total_ms": 24.04,
+        "top_skus": [
+          "B07PDNV3L3",
+          "B01MYXU0JM",
+          "B003GU0YQ6",
+          "B0B3G3DCN6",
+          "B07G1638GL",
+          "B0BPM7SBDK",
+          "B003S5LCGU",
+          "B001SAU6I2",
+          "B07VMGV3SK",
+          "B0757B8GM8"
+        ]
+      }
+    },
+    "hybrid_rrf": {
+      "q01": {
+        "query": "compact fast charger for laptop",
+        "query_type": "semantic",
+        "result_count": 10,
+        "ndcg_at_k": 0.7574,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.7143,
+        "client_latency_ms": 73.9,
+        "server_total_ms": 26.21,
+        "top_skus": [
+          "B0936X8RDR",
+          "B0BHWV217S",
+          "B096X2Z1KH",
+          "B0989JNGD7",
+          "B09MFFZ16R",
+          "B09KY4D7RJ",
+          "B07KG3G5TK",
+          "B0B1GZFYGK",
+          "B0BYSPM9ZH",
+          "B08N1BZLP3"
+        ]
+      },
+      "q02": {
+        "query": "wireless bluetooth earbuds",
+        "query_type": "keyword",
+        "result_count": 10,
+        "ndcg_at_k": 1.0,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.5882,
+        "client_latency_ms": 22.17,
+        "server_total_ms": 17.91,
+        "top_skus": [
+          "B0BC82D47P",
+          "B0B2ZKXZZT",
+          "B0C4FBB8LN",
+          "B0C58R2R5V",
+          "B0B572P5SF",
+          "B09DB8XK9Y",
+          "B0BL79KPTX",
+          "B09GRW9KJW",
+          "B0BWH9Y3JS",
+          "B0C3V74NBX"
+        ]
+      },
+      "q03": {
+        "query": "noise cancelling headphones",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.9489,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.8889,
+        "client_latency_ms": 30.58,
+        "server_total_ms": 26.91,
+        "top_skus": [
+          "B0B3LXYHVH",
+          "B09GV2PSSP",
+          "B09G2F6G6L",
+          "B09T77MS2W",
+          "B07T2FGG2Z",
+          "B09HSL3QRG",
+          "B09Y5TRV87",
+          "B09KT4P3M1",
+          "B0BN6MVJK6",
+          "B0BRNCNSRT"
+        ]
+      },
+      "q04": {
+        "query": "quiet wireless mouse for small hands",
+        "query_type": "natural_language",
+        "result_count": 10,
+        "ndcg_at_k": 0.7609,
+        "mrr_at_k": null,
+        "recall_at_k": null,
+        "client_latency_ms": 74.99,
+        "server_total_ms": 27.9,
+        "top_skus": [
+          "B0BGSY4VZP",
+          "B07R32PZZ6",
+          "B0B913XQX7",
+          "B0BJ2VD62T",
+          "B0BFQDVY25",
+          "B09NZNFZ14",
+          "B09Z6KMDLN",
+          "B0BLYQKFM6",
+          "B0BN3CCZB2",
+          "B0B12G5Z92"
+        ]
+      },
+      "q05": {
+        "query": "protective travel case for DSLR camera lens",
+        "query_type": "semantic",
+        "result_count": 10,
+        "ndcg_at_k": 0.4875,
+        "mrr_at_k": 0.1111,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 23.85,
+        "server_total_ms": 20.4,
+        "top_skus": [
+          "B008CJWEZ0",
+          "B00GU03TOS",
+          "B078KKTNCM",
+          "B07MGZCB1K",
+          "B01M2X91M9",
+          "B00D49VZJO",
+          "B08P3VMW76",
+          "B079RMPZB6",
+          "B094CW7BV4",
+          "B0012GE5CA"
+        ]
+      },
+      "q06": {
+        "query": "USB-C hub HDMI adapter",
+        "query_type": "keyword",
+        "result_count": 10,
+        "ndcg_at_k": 1.0,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.7692,
+        "client_latency_ms": 22.26,
+        "server_total_ms": 18.59,
+        "top_skus": [
+          "B0BW31ZWMF",
+          "B08KCB34B3",
+          "B07JF9DP5V",
+          "B0BBQH1P77",
+          "B09C5MXBLN",
+          "B0BMZQVNLV",
+          "B08SM393WB",
+          "B09DK5J95L",
+          "B00YT6NT22",
+          "B0B2LL4WQR"
+        ]
+      },
+      "q07": {
+        "query": "external SSD drive",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.9904,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 72.5,
+        "server_total_ms": 27.25,
+        "top_skus": [
+          "B09FJMGHCW",
+          "B0BB8JB7MC",
+          "B08YP6DN1P",
+          "B09GY8H92J",
+          "B08FYDRM2B",
+          "B0BPH2B91D",
+          "B09WGRN4FV",
+          "B0BFC8YVPY",
+          "B0767FH2YC",
+          "B07SJ8RZCK"
+        ]
+      },
+      "q08": {
+        "query": "something to mount my phone securely in the car dashboard",
+        "query_type": "natural_language",
+        "result_count": 10,
+        "ndcg_at_k": null,
+        "mrr_at_k": null,
+        "recall_at_k": null,
+        "client_latency_ms": 24.52,
+        "server_total_ms": 20.91,
+        "top_skus": [
+          "B078P1WC6W",
+          "B0BDK2R38M",
+          "B09MK5PZ31",
+          "B092CRQTSP",
+          "B07H1LH4NL",
+          "B01F4JV2WQ",
+          "B014XB18KM",
+          "B00CJEVKJA",
+          "B00B5T4EXY",
+          "B07VF9NFVZ"
+        ]
+      },
+      "q09": {
+        "query": "waterproof bluetooth speaker for shower",
+        "query_type": "semantic",
+        "result_count": 10,
+        "ndcg_at_k": 0.9493,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.875,
+        "client_latency_ms": 25.84,
+        "server_total_ms": 21.43,
+        "top_skus": [
+          "B0B6D8SM9Q",
+          "B09BQLH567",
+          "B00HWSXXEI",
+          "B0BFMW96F3",
+          "B0BDQK1TN3",
+          "B0BRBRYQ2G",
+          "B0BG2S8C39",
+          "B08HMMB7J5",
+          "B0B3GNJS9L",
+          "B088B9Q1QM"
+        ]
+      },
+      "q10": {
+        "query": "mechanical gaming keyboard",
+        "query_type": "keyword",
+        "result_count": 10,
+        "ndcg_at_k": 0.9931,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 66.15,
+        "server_total_ms": 19.98,
+        "top_skus": [
+          "B09CTNCBFG",
+          "B08YJWHM76",
+          "B07BRX2XMV",
+          "B0BKPJ33TC",
+          "B0BHSJDZMY",
+          "B07X4WK91V",
+          "B0BD7WV7VR",
+          "B09X9BNL7K",
+          "B0BRHCJV9Q",
+          "B0BMPJ61VN"
+        ]
+      },
+      "q11": {
+        "query": "tripod stand",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.9101,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.8571,
+        "client_latency_ms": 38.6,
+        "server_total_ms": 34.22,
+        "top_skus": [
+          "B09TFN1SYS",
+          "B00HHL9PL0",
+          "B0C4B6C6NL",
+          "B07GTX1VM7",
+          "B07XBX1JJ6",
+          "B0B9BPRMGH",
+          "B07PVF6S4L",
+          "B08Z499ZN3",
+          "B06XQJ32X3",
+          "B072KWMZ6Z"
+        ]
+      },
+      "q12": {
+        "query": "help boost weak wifi signal in an upstairs bedroom",
+        "query_type": "natural_language",
+        "result_count": 10,
+        "ndcg_at_k": 0.9217,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.8889,
+        "client_latency_ms": 40.41,
+        "server_total_ms": 35.62,
+        "top_skus": [
+          "B0C65RFZ5J",
+          "B0C6FHWXT6",
+          "B0C4J61JNK",
+          "B09VPPV8HP",
+          "B0BTVS8SNS",
+          "B09V6VVZ4N",
+          "B01M15OXEW",
+          "B01JOFIBV6",
+          "B0BWY5MNCR",
+          "B0BJJ4JZX9"
+        ]
+      },
+      "q13": {
+        "query": "portable backup power for long flights",
+        "query_type": "semantic",
+        "result_count": 10,
+        "ndcg_at_k": 0.9448,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 26.23,
+        "server_total_ms": 22.19,
+        "top_skus": [
+          "B076VP29T1",
+          "B079Z981R2",
+          "B07RS2G6TZ",
+          "B08LD9NGQ2",
+          "B07S4KJV6W",
+          "B0BWWYXPB6",
+          "B0000EZQ4G",
+          "B0BVMJ56N6",
+          "B0B4GK7GNQ",
+          "B07845JD34"
+        ]
+      },
+      "q14": {
+        "query": "screen protector iPhone tempered glass",
+        "query_type": "keyword",
+        "result_count": 10,
+        "ndcg_at_k": null,
+        "mrr_at_k": null,
+        "recall_at_k": null,
+        "client_latency_ms": 30.41,
+        "server_total_ms": 26.17,
+        "top_skus": [
+          "B07FYS6MTC",
+          "B07QB4JJV6",
+          "B0B9GX98SX",
+          "B0BPMNM5J3",
+          "B07D2J54DH",
+          "B07KTPPFPT",
+          "B0BPMJ6FKN",
+          "B0BPFZ3HGK",
+          "B0BN51N18K",
+          "B09GBLFG9B"
+        ]
+      },
+      "q15": {
+        "query": "charging cable",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 1.0,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.5882,
+        "client_latency_ms": 71.85,
+        "server_total_ms": 24.38,
+        "top_skus": [
+          "B099FMKZCD",
+          "B0BZZFPYQT",
+          "B07DGM56DH",
+          "B07W6JZWPQ",
+          "B0842TM2LP",
+          "B08HLR6QKZ",
+          "B0BR6ZF28J",
+          "B0C5XHYGGJ",
+          "B09X1NC7P1",
+          "B09DBJCJ5Z"
+        ]
+      },
+      "q16": {
+        "query": "soundbar speaker",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.86,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 25.78,
+        "server_total_ms": 21.3,
+        "top_skus": [
+          "B0BV2M6H6H",
+          "B07BHFVHQ2",
+          "B004FV4ROA",
+          "B00A6THUHQ",
+          "B0BPLD4VK9",
+          "B0C3GVT7KY",
+          "B09Z4TZQB2",
+          "B09FQMRHKT",
+          "B00IKAFEQM",
+          "B07WTXJNTT"
+        ]
+      },
+      "q17": {
+        "query": "keep my laptop cool while gaming for hours",
+        "query_type": "natural_language",
+        "result_count": 10,
+        "ndcg_at_k": 0.4645,
+        "mrr_at_k": 0.3333,
+        "recall_at_k": 0.25,
+        "client_latency_ms": 27.89,
+        "server_total_ms": 23.57,
+        "top_skus": [
+          "B08DRK4KWW",
+          "B08FPXS834",
+          "B002FB654W",
+          "B0BVRR12VV",
+          "B07CS75Y88",
+          "B08QH2TTMR",
+          "B08F3Z6WVL",
+          "B088CT9TKF",
+          "B07BMZHGDV",
+          "B09N17P7XS"
+        ]
+      },
+      "q18": {
+        "query": "keep curly hair frizz free in humidity",
+        "query_type": "semantic",
+        "result_count": 10,
+        "ndcg_at_k": 0.9643,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 24.75,
+        "server_total_ms": 20.67,
+        "top_skus": [
+          "B0C7LH5MP5",
+          "B01BV3GBFM",
+          "B00UK5YWMM",
+          "B00WAOH7NW",
+          "B07PQTBRZ2",
+          "B01BV3G3OQ",
+          "B08HGQ6GHN",
+          "B07RY6BQVZ",
+          "B00IAAO4QS",
+          "B09D8RX13D"
+        ]
+      },
+      "q19": {
+        "query": "hyaluronic acid facial serum",
+        "query_type": "keyword",
+        "result_count": 10,
+        "ndcg_at_k": 0.8008,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.8571,
+        "client_latency_ms": 24.19,
+        "server_total_ms": 20.22,
+        "top_skus": [
+          "B07PNNN9PV",
+          "B07Y5PGF8R",
+          "B08X8NN9DC",
+          "B07FBKKVMJ",
+          "B07BTSMXLT",
+          "B0C4LR3NZT",
+          "B00ITX69CS",
+          "B019D1XQ4S",
+          "B088FXWCTF",
+          "B0979C2GB1"
+        ]
+      },
+      "q20": {
+        "query": "moisturizer cream",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.824,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.6667,
+        "client_latency_ms": 38.24,
+        "server_total_ms": 34.0,
+        "top_skus": [
+          "B0009ET4SG",
+          "B01H7XLXY4",
+          "B0948Z6CGC",
+          "B00N2DNLV2",
+          "B08YK8B89C",
+          "B08F2ZJP48",
+          "B082W83KLH",
+          "B07NWY2RWM",
+          "B00IYYLGQQ",
+          "B07TTDGWTD"
+        ]
+      },
+      "q21": {
+        "query": "gentle cleanser for sensitive dry skin",
+        "query_type": "natural_language",
+        "result_count": 10,
+        "ndcg_at_k": 0.5853,
+        "mrr_at_k": 0.25,
+        "recall_at_k": 0.75,
+        "client_latency_ms": 28.13,
+        "server_total_ms": 23.65,
+        "top_skus": [
+          "B008P06GSC",
+          "B000K7IVAE",
+          "B00IXXXC2E",
+          "B09X23VTSQ",
+          "B00PEU5D1W",
+          "B01EUISB9Y",
+          "B0BQ4LFZQJ",
+          "B07X3RJN9L",
+          "B09FWC3QZG",
+          "B01CPU9U3U"
+        ]
+      },
+      "q22": {
+        "query": "give thin eyelashes more length and volume",
+        "query_type": "semantic",
+        "result_count": 10,
+        "ndcg_at_k": 0.9106,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 24.93,
+        "server_total_ms": 20.97,
+        "top_skus": [
+          "B0B2C5MH68",
+          "B09BTDFZL5",
+          "B08MRRNL18",
+          "B0B5XFVSXY",
+          "B09G9GTVQV",
+          "B07SSWWR3N",
+          "B00AWQUB4M",
+          "B01M2AGU0W",
+          "B093H8ZWM9",
+          "B00KDIW98K"
+        ]
+      },
+      "q23": {
+        "query": "matte liquid lipstick",
+        "query_type": "keyword",
+        "result_count": 10,
+        "ndcg_at_k": 0.9511,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.75,
+        "client_latency_ms": 23.97,
+        "server_total_ms": 19.64,
+        "top_skus": [
+          "B09LPZBRM1",
+          "B0BC1RS4HN",
+          "B07J49V3H1",
+          "B072JG9WW8",
+          "B07LC43TXZ",
+          "B08GZ55PQ3",
+          "B078HXXG8H",
+          "B07LC4HJYT",
+          "B08FZJR17J",
+          "B09NYH844B"
+        ]
+      },
+      "q24": {
+        "query": "makeup brush set",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.8922,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.8,
+        "client_latency_ms": 38.81,
+        "server_total_ms": 34.66,
+        "top_skus": [
+          "B014C6NF54",
+          "B09X18HLPX",
+          "B07YG4PRTN",
+          "B092J9PSYB",
+          "B018U5HKKY",
+          "B08HH2TJ5Y",
+          "B07G19ZXWB",
+          "B078PJDX3L",
+          "B09ZQTRVPQ",
+          "B087BC1TRW"
+        ]
+      },
+      "q25": {
+        "query": "soothe irritated scalp and reduce dry flakes",
+        "query_type": "natural_language",
+        "result_count": 10,
+        "ndcg_at_k": 0.9331,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 23.48,
+        "server_total_ms": 19.76,
+        "top_skus": [
+          "B07PDNV3L3",
+          "B01MYXU0JM",
+          "B003GU0YQ6",
+          "B0B3G3DCN6",
+          "B07G1638GL",
+          "B0BPM7SBDK",
+          "B003S5LCGU",
+          "B001SAU6I2",
+          "B07VMGV3SK",
+          "B0757B8GM8"
+        ]
+      }
+    },
+    "hybrid_rerank": {
+      "q01": {
+        "query": "compact fast charger for laptop",
+        "query_type": "semantic",
+        "result_count": 10,
+        "ndcg_at_k": 0.7745,
+        "mrr_at_k": 0.5,
+        "recall_at_k": 0.8571,
+        "client_latency_ms": 259.46,
+        "server_total_ms": 254.77,
+        "top_skus": [
+          "B09MFFZ16R",
+          "B0BHWV217S",
+          "B0936X8RDR",
+          "B07KG3G5TK",
+          "B09KY4D7RJ",
+          "B096X2Z1KH",
+          "B08N1BZLP3",
+          "B0BYSPM9ZH",
+          "B09WVKLXL8",
+          "B08W486TDH"
+        ]
+      },
+      "q02": {
+        "query": "wireless bluetooth earbuds",
+        "query_type": "keyword",
+        "result_count": 10,
+        "ndcg_at_k": 1.0,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.5882,
+        "client_latency_ms": 173.15,
+        "server_total_ms": 168.33,
+        "top_skus": [
+          "B09MV384FL",
+          "B0B2ZKXZZT",
+          "B0BC82D47P",
+          "B0BWH9Y3JS",
+          "B0C58R2R5V",
+          "B0C4FBB8LN",
+          "B0B572P5SF",
+          "B09GRW9KJW",
+          "B0C3V74NBX",
+          "B0BL79KPTX"
+        ]
+      },
+      "q03": {
+        "query": "noise cancelling headphones",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.9517,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.8889,
+        "client_latency_ms": 200.11,
+        "server_total_ms": 195.31,
+        "top_skus": [
+          "B09GV2PSSP",
+          "B0B3LXYHVH",
+          "B09G2F6G6L",
+          "B09HSL3QRG",
+          "B07T2FGG2Z",
+          "B09T77MS2W",
+          "B0BN6MVJK6",
+          "B09Y5TRV87",
+          "B09KT4P3M1",
+          "B0BRNCNSRT"
+        ]
+      },
+      "q04": {
+        "query": "quiet wireless mouse for small hands",
+        "query_type": "natural_language",
+        "result_count": 10,
+        "ndcg_at_k": 0.8451,
+        "mrr_at_k": null,
+        "recall_at_k": null,
+        "client_latency_ms": 252.18,
+        "server_total_ms": 247.79,
+        "top_skus": [
+          "B07R32PZZ6",
+          "B0BGSY4VZP",
+          "B0BLYQKFM6",
+          "B09NZNFZ14",
+          "B0BJ2VD62T",
+          "B0BFQDVY25",
+          "B09Z6KMDLN",
+          "B0B12G5Z92",
+          "B0BG5F61X6",
+          "B0038KTBRW"
+        ]
+      },
+      "q05": {
+        "query": "protective travel case for DSLR camera lens",
+        "query_type": "semantic",
+        "result_count": 10,
+        "ndcg_at_k": 0.7002,
+        "mrr_at_k": 0.5,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 222.05,
+        "server_total_ms": 217.14,
+        "top_skus": [
+          "B08P3VMW76",
+          "B094CW7BV4",
+          "B078KKTNCM",
+          "B01M2X91M9",
+          "B008CJWEZ0",
+          "B0012GE5CA",
+          "B00065WNRW",
+          "B079RMPZB6",
+          "B00GU03TOS",
+          "B07DDP83NL"
+        ]
+      },
+      "q06": {
+        "query": "USB-C hub HDMI adapter",
+        "query_type": "keyword",
+        "result_count": 10,
+        "ndcg_at_k": 1.0,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.7692,
+        "client_latency_ms": 275.67,
+        "server_total_ms": 269.71,
+        "top_skus": [
+          "B0BBQH1P77",
+          "B0B2LL4WQR",
+          "B075SWXHP9",
+          "B09C5MXBLN",
+          "B07JF9DP5V",
+          "B08SM393WB",
+          "B08KCB34B3",
+          "B00YT6NT22",
+          "B0BW31ZWMF",
+          "B0BMZQVNLV"
+        ]
+      },
+      "q07": {
+        "query": "external SSD drive",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.9872,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 227.83,
+        "server_total_ms": 222.63,
+        "top_skus": [
+          "B0BB8JB7MC",
+          "B09GY8H92J",
+          "B09FJMGHCW",
+          "B0BPH2B91D",
+          "B08FYDRM2B",
+          "B08YP6DN1P",
+          "B0BFC8YVPY",
+          "B09WGRN4FV",
+          "B0767FH2YC",
+          "B07SJ8RZCK"
+        ]
+      },
+      "q08": {
+        "query": "something to mount my phone securely in the car dashboard",
+        "query_type": "natural_language",
+        "result_count": 10,
+        "ndcg_at_k": null,
+        "mrr_at_k": null,
+        "recall_at_k": null,
+        "client_latency_ms": 210.34,
+        "server_total_ms": 204.94,
+        "top_skus": [
+          "B01F4JV2WQ",
+          "B0BDK2R38M",
+          "B09MK5PZ31",
+          "B00CJEVKJA",
+          "B014XB18KM",
+          "B07H1LH4NL",
+          "B07VF9NFVZ",
+          "B078P1WC6W",
+          "B00B5T4EXY",
+          "B092CRQTSP"
+        ]
+      },
+      "q09": {
+        "query": "waterproof bluetooth speaker for shower",
+        "query_type": "semantic",
+        "result_count": 10,
+        "ndcg_at_k": 1.0,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 170.77,
+        "server_total_ms": 165.84,
+        "top_skus": [
+          "B0B6D8SM9Q",
+          "B0BFMW96F3",
+          "B09BQLH567",
+          "B08MQ8KLMF",
+          "B0BRBRYQ2G",
+          "B0BDQK1TN3",
+          "B00HWSXXEI",
+          "B0BG2S8C39",
+          "B088B9Q1QM",
+          "B0B3GNJS9L"
+        ]
+      },
+      "q10": {
+        "query": "mechanical gaming keyboard",
+        "query_type": "keyword",
+        "result_count": 10,
+        "ndcg_at_k": 0.9436,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.8571,
+        "client_latency_ms": 194.09,
+        "server_total_ms": 188.89,
+        "top_skus": [
+          "B09CTNCBFG",
+          "B07BRX2XMV",
+          "B08YJWHM76",
+          "B0BD7WV7VR",
+          "B0BKPJ33TC",
+          "B0BHSJDZMY",
+          "B08JLV2F1T",
+          "B0BRHCJV9Q",
+          "B0BMPJ61VN",
+          "B07X4WK91V"
+        ]
+      },
+      "q11": {
+        "query": "tripod stand",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.9241,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.8571,
+        "client_latency_ms": 181.2,
+        "server_total_ms": 176.36,
+        "top_skus": [
+          "B09TFN1SYS",
+          "B0C4B6C6NL",
+          "B07GTX1VM7",
+          "B08Z499ZN3",
+          "B00HHL9PL0",
+          "B07PVF6S4L",
+          "B07XBX1JJ6",
+          "B0B9BPRMGH",
+          "B0B8JYRWN4",
+          "B06XQJ32X3"
+        ]
+      },
+      "q12": {
+        "query": "help boost weak wifi signal in an upstairs bedroom",
+        "query_type": "natural_language",
+        "result_count": 10,
+        "ndcg_at_k": 0.9938,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 216.34,
+        "server_total_ms": 211.33,
+        "top_skus": [
+          "B09V6VVZ4N",
+          "B0C4J61JNK",
+          "B0C6FHWXT6",
+          "B0C65RFZ5J",
+          "B09VPPV8HP",
+          "B0BTVS8SNS",
+          "B01JOFIBV6",
+          "B01M15OXEW",
+          "B0BWY5MNCR",
+          "B0B3F8CHYV"
+        ]
+      },
+      "q13": {
+        "query": "portable backup power for long flights",
+        "query_type": "semantic",
+        "result_count": 10,
+        "ndcg_at_k": 0.4492,
+        "mrr_at_k": 0.1429,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 187.87,
+        "server_total_ms": 182.78,
+        "top_skus": [
+          "B0000EZQ4G",
+          "B08LD9NGQ2",
+          "B0B4GK7GNQ",
+          "B0BVMJ56N6",
+          "B079Z981R2",
+          "B0B4GK8FBL",
+          "B076VP29T1",
+          "B0BWWYXPB6",
+          "B07S4KJV6W",
+          "B07RS2G6TZ"
+        ]
+      },
+      "q14": {
+        "query": "screen protector iPhone tempered glass",
+        "query_type": "keyword",
+        "result_count": 10,
+        "ndcg_at_k": null,
+        "mrr_at_k": null,
+        "recall_at_k": null,
+        "client_latency_ms": 219.2,
+        "server_total_ms": 214.38,
+        "top_skus": [
+          "B07KTPPFPT",
+          "B07QB4JJV6",
+          "B07FYS6MTC",
+          "B09GBLFG9B",
+          "B0BPFZ3HGK",
+          "B0B9GX98SX",
+          "B0BN51N18K",
+          "B0B1P19YNC",
+          "B0BPMJ6FKN",
+          "B0BPMNM5J3"
+        ]
+      },
+      "q15": {
+        "query": "charging cable",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.9511,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.5294,
+        "client_latency_ms": 204.05,
+        "server_total_ms": 198.92,
+        "top_skus": [
+          "B099FMKZCD",
+          "B0BZZFPYQT",
+          "B0C5XHYGGJ",
+          "B08HLR6QKZ",
+          "B0842TM2LP",
+          "B07W6JZWPQ",
+          "B09N3K5FGP",
+          "B0856Y5T85",
+          "B07DGM56DH",
+          "B09X1NC7P1"
+        ]
+      },
+      "q16": {
+        "query": "soundbar speaker",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.9448,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 270.23,
+        "server_total_ms": 265.43,
+        "top_skus": [
+          "B0BV2M6H6H",
+          "B0BPLD4VK9",
+          "B00IKAFEQM",
+          "B07WTXJNTT",
+          "B00378PMUA",
+          "B01AS57B0I",
+          "B004FV4ROA",
+          "B09Z4TZQB2",
+          "B0C3GVT7KY",
+          "B07BHFVHQ2"
+        ]
+      },
+      "q17": {
+        "query": "keep my laptop cool while gaming for hours",
+        "query_type": "natural_language",
+        "result_count": 10,
+        "ndcg_at_k": 0.6406,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.5,
+        "client_latency_ms": 235.39,
+        "server_total_ms": 230.15,
+        "top_skus": [
+          "B002FB654W",
+          "B0BVRR12VV",
+          "B08FPXS834",
+          "B08QH2TTMR",
+          "B0BBWTJNNF",
+          "B08DRK4KWW",
+          "B0BGGR6K4M",
+          "B088CT9TKF",
+          "B07BMZHGDV",
+          "B07CS75Y88"
+        ]
+      },
+      "q18": {
+        "query": "keep curly hair frizz free in humidity",
+        "query_type": "semantic",
+        "result_count": 10,
+        "ndcg_at_k": 0.8513,
+        "mrr_at_k": 0.5,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 174.54,
+        "server_total_ms": 169.65,
+        "top_skus": [
+          "B00UK5YWMM",
+          "B01BV3GBFM",
+          "B0C7LH5MP5",
+          "B07PQTBRZ2",
+          "B00WAOH7NW",
+          "B01BV3G3OQ",
+          "B07YRPB99Z",
+          "B00IAAO4QS",
+          "B08HGQ6GHN",
+          "B08GHS3TZL"
+        ]
+      },
+      "q19": {
+        "query": "hyaluronic acid facial serum",
+        "query_type": "keyword",
+        "result_count": 10,
+        "ndcg_at_k": 0.9471,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 199.45,
+        "server_total_ms": 194.46,
+        "top_skus": [
+          "B08X8NN9DC",
+          "B07Y5PGF8R",
+          "B07PNNN9PV",
+          "B0979C2GB1",
+          "B09HNCVHNS",
+          "B019D1XQ4S",
+          "B0C4LR3NZT",
+          "B088FXWCTF",
+          "B07BTSMXLT",
+          "B00JJV1Q72"
+        ]
+      },
+      "q20": {
+        "query": "moisturizer cream",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.7474,
+        "mrr_at_k": 0.5,
+        "recall_at_k": 0.6667,
+        "client_latency_ms": 193.74,
+        "server_total_ms": 188.8,
+        "top_skus": [
+          "B07NWY2RWM",
+          "B08YK8B89C",
+          "B01IAE1UVA",
+          "B08F2ZJP48",
+          "B01H7XLXY4",
+          "B00IYYLGQQ",
+          "B07TTDGWTD",
+          "B0948Z6CGC",
+          "B00N2DNLV2",
+          "B07YVNVGX4"
+        ]
+      },
+      "q21": {
+        "query": "gentle cleanser for sensitive dry skin",
+        "query_type": "natural_language",
+        "result_count": 10,
+        "ndcg_at_k": 0.6948,
+        "mrr_at_k": 0.5,
+        "recall_at_k": 0.75,
+        "client_latency_ms": 175.55,
+        "server_total_ms": 171.18,
+        "top_skus": [
+          "B008P06GSC",
+          "B0BQ4LFZQJ",
+          "B09X23VTSQ",
+          "B07X3RJN9L",
+          "B00IXXXC2E",
+          "B000K7IVAE",
+          "B09FWC3QZG",
+          "B08PVWB5XP",
+          "B01EUISB9Y",
+          "B01CPU9U3U"
+        ]
+      },
+      "q22": {
+        "query": "give thin eyelashes more length and volume",
+        "query_type": "semantic",
+        "result_count": 10,
+        "ndcg_at_k": 0.9001,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.8333,
+        "client_latency_ms": 212.95,
+        "server_total_ms": 208.28,
+        "top_skus": [
+          "B0B2C5MH68",
+          "B093H8ZWM9",
+          "B00AWQUB4M",
+          "B0B5XFVSXY",
+          "B07KPBG89Z",
+          "B09G9GTVQV",
+          "B00KDIW98K",
+          "B01M2AGU0W",
+          "B08MRRNL18",
+          "B07ZRTPCJ9"
+        ]
+      },
+      "q23": {
+        "query": "matte liquid lipstick",
+        "query_type": "keyword",
+        "result_count": 10,
+        "ndcg_at_k": 0.9368,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.75,
+        "client_latency_ms": 167.4,
+        "server_total_ms": 162.75,
+        "top_skus": [
+          "B0BC1RS4HN",
+          "B07LC43TXZ",
+          "B07LC4HJYT",
+          "B078HXXG8H",
+          "B072JG9WW8",
+          "B09LPZBRM1",
+          "B08FZJR17J",
+          "B08GZ55PQ3",
+          "B09NYH844B",
+          "B09NYD16C9"
+        ]
+      },
+      "q24": {
+        "query": "makeup brush set",
+        "query_type": "spec_filtered",
+        "result_count": 10,
+        "ndcg_at_k": 0.9113,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 0.8,
+        "client_latency_ms": 175.1,
+        "server_total_ms": 170.38,
+        "top_skus": [
+          "B014C6NF54",
+          "B07YG4PRTN",
+          "B018U5HKKY",
+          "B09X18HLPX",
+          "B092J9PSYB",
+          "B08HH2TJ5Y",
+          "B07G19ZXWB",
+          "B09ZQTRVPQ",
+          "B078PJDX3L",
+          "B081RMZN1H"
+        ]
+      },
+      "q25": {
+        "query": "soothe irritated scalp and reduce dry flakes",
+        "query_type": "natural_language",
+        "result_count": 10,
+        "ndcg_at_k": 0.8794,
+        "mrr_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "client_latency_ms": 187.53,
+        "server_total_ms": 182.6,
+        "top_skus": [
+          "B07PDNV3L3",
+          "B01MYXU0JM",
+          "B003S5LCGU",
+          "B0055FF3SE",
+          "B0B3G3DCN6",
+          "B0BPM7SBDK",
+          "B001SAU6I2",
+          "B003GU0YQ6",
+          "B07G1638GL",
+          "B00O5B7RCE"
+        ]
+      }
+    }
+  }
+}

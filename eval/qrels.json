@@ -1,0 +1,603 @@
+{
+  "metadata": {
+    "generated_at": "2026-12-30T13:35:17.257487+00:00",
+    "judge_model": "gemini-3.5-flash-lite",
+    "pool_depth": 10,
+    "query_count": 25
+  },
+  "qrels": {
+    "q01": {
+      "query": "compact fast charger for laptop",
+      "query_type": "semantic",
+      "filters": {},
+      "grades": {
+        "B09KY4D7RJ": 2,
+        "B096X2Z1KH": 1,
+        "B0B1GZFYGK": 0,
+        "B0BHWV217S": 2,
+        "B0936X8RDR": 2,
+        "B0BSLFM7YD": 0,
+        "B0989JNGD7": 0,
+        "B097DJKPZH": 0,
+        "B0C1B9TW7G": 0,
+        "B07WDYX73M": 0,
+        "B09MFFZ16R": 1,
+        "B07KG3G5TK": 1,
+        "B0BYSPM9ZH": 2,
+        "B08N1BZLP3": 2,
+        "B08W486TDH": 2,
+        "B09WVKLXL8": 0,
+        "B008FPY1VG": 1,
+        "B00HWIPU2G": 1,
+        "B07WZT643Q": 2
+      },
+      "pooled_count": 19
+    },
+    "q02": {
+      "query": "wireless bluetooth earbuds",
+      "query_type": "keyword",
+      "filters": {},
+      "grades": {
+        "B09DB8XK9Y": 2,
+        "B0BC82D47P": 2,
+        "B0BLCGPBDM": 2,
+        "B09GRW9KJW": 2,
+        "B0BL79KPTX": 2,
+        "B0C4FBB8LN": 2,
+        "B0B2ZKXZZT": 2,
+        "B0BN6MVJK6": 2,
+        "B0B572P5SF": 2,
+        "B09D8VNMVL": 2,
+        "B0C58R2R5V": 2,
+        "B09MV384FL": 2,
+        "B0BV1Q85TF": 2,
+        "B0BMVWWP2B": 2,
+        "B0C1VBSGM2": 2,
+        "B0C3V74NBX": 2,
+        "B0BWH9Y3JS": 2
+      },
+      "pooled_count": 17
+    },
+    "q03": {
+      "query": "noise cancelling headphones",
+      "query_type": "spec_filtered",
+      "filters": {
+        "category": "All Electronics",
+        "in_stock": true,
+        "max_price_cents": 15000
+      },
+      "grades": {
+        "B0B3LXYHVH": 2,
+        "B09414PJ6Q": 1,
+        "B09G2F6G6L": 2,
+        "B09GV2PSSP": 2,
+        "B07T2FGG2Z": 2,
+        "B09T77MS2W": 2,
+        "B09KT4P3M1": 2,
+        "B09QSNNBBV": 1,
+        "B08KDML9NQ": 0,
+        "B08CPLS21L": 1,
+        "B0BN6MVJK6": 2,
+        "B0BRNCNSRT": 1,
+        "B09HSL3QRG": 2,
+        "B09Y5TRV87": 1,
+        "B08S7167XT": 2,
+        "B09JC8V5VN": 1
+      },
+      "pooled_count": 16
+    },
+    "q04": {
+      "query": "quiet wireless mouse for small hands",
+      "query_type": "natural_language",
+      "filters": {},
+      "grades": {
+        "B0BGSY4VZP": 1,
+        "B07R32PZZ6": 1,
+        "B0B913XQX7": 0,
+        "B0BJ2VD62T": 0,
+        "B0BFQDVY25": 1,
+        "B09NZNFZ14": 1,
+        "B09Z6KMDLN": 1,
+        "B0BLYQKFM6": 0,
+        "B0BN3CCZB2": 1,
+        "B0B12G5Z92": 0,
+        "B0BG5F61X6": 1,
+        "B0038KTBRW": 1
+      },
+      "pooled_count": 12
+    },
+    "q05": {
+      "query": "protective travel case for DSLR camera lens",
+      "query_type": "semantic",
+      "filters": {},
+      "grades": {
+        "B00GU03TOS": 1,
+        "B07MGZCB1K": 0,
+        "B008CJWEZ0": 0,
+        "B078KKTNCM": 0,
+        "B01M2X91M9": 0,
+        "B00D49VZJO": 1,
+        "B08P3VMW76": 1,
+        "B079RMPZB6": 0,
+        "B094CW7BV4": 2,
+        "B0012GE5CA": 0,
+        "B07DDP83NL": 0,
+        "B00065WNRW": 0
+      },
+      "pooled_count": 12
+    },
+    "q06": {
+      "query": "USB-C hub HDMI adapter",
+      "query_type": "keyword",
+      "filters": {},
+      "grades": {
+        "B0BBQH1P77": 2,
+        "B08KCB34B3": 2,
+        "B09C5MXBLN": 2,
+        "B08SM393WB": 2,
+        "B00YT6NT22": 2,
+        "B0BW31ZWMF": 2,
+        "B0C49ZT56G": 2,
+        "B09DK5J95L": 2,
+        "B07JF9DP5V": 2,
+        "B0B2LL4WQR": 2,
+        "B0BHQ6XCK1": 2,
+        "B09D7PZFWP": 1,
+        "B0BMZQVNLV": 2,
+        "B09R45WGHY": 1,
+        "B075SWXHP9": 2
+      },
+      "pooled_count": 15
+    },
+    "q07": {
+      "query": "external SSD drive",
+      "query_type": "spec_filtered",
+      "filters": {
+        "category": "Computers",
+        "in_stock": true,
+        "max_price_cents": 15000
+      },
+      "grades": {
+        "B09GY8H92J": 2,
+        "B09FJMGHCW": 2,
+        "B08YP6DN1P": 2,
+        "B0BFC8YVPY": 1,
+        "B0BB8JB7MC": 2,
+        "B09Y19T2NZ": 1,
+        "B08FYDRM2B": 1,
+        "B0BPH2B91D": 2,
+        "B08P7WS899": 1,
+        "B0BXD2863F": 1,
+        "B07784F87W": 0,
+        "B08VN653C5": 1,
+        "B0B541WZC2": 1,
+        "B082RSJY2N": 1,
+        "B08N6WN124": 1,
+        "B088WYBF54": 1,
+        "B08TBVBZ42": 0,
+        "B09WGRN4FV": 2,
+        "B0767FH2YC": 1,
+        "B07SJ8RZCK": 1
+      },
+      "pooled_count": 20
+    },
+    "q08": {
+      "query": "something to mount my phone securely in the car dashboard",
+      "query_type": "natural_language",
+      "filters": {},
+      "grades": {
+        "B078P1WC6W": 0,
+        "B0BDK2R38M": 0,
+        "B09MK5PZ31": 0,
+        "B092CRQTSP": 0,
+        "B07H1LH4NL": 0,
+        "B01F4JV2WQ": 0,
+        "B014XB18KM": 0,
+        "B00CJEVKJA": 0,
+        "B00B5T4EXY": 0,
+        "B07VF9NFVZ": 0
+      },
+      "pooled_count": 10
+    },
+    "q09": {
+      "query": "waterproof bluetooth speaker for shower",
+      "query_type": "semantic",
+      "filters": {},
+      "grades": {
+        "B0B6D8SM9Q": 2,
+        "B09BQLH567": 2,
+        "B08MQ8KLMF": 2,
+        "B0BDQK1TN3": 2,
+        "B00HWSXXEI": 2,
+        "B0BG2S8C39": 2,
+        "B0BFMW96F3": 2,
+        "B0BRBRYQ2G": 2,
+        "B0B3GNJS9L": 1,
+        "B0B1TP23DX": 1,
+        "B08HMMB7J5": 1,
+        "B0BNY1L4JP": 1,
+        "B088B9Q1QM": 1
+      },
+      "pooled_count": 13
+    },
+    "q10": {
+      "query": "mechanical gaming keyboard",
+      "query_type": "keyword",
+      "filters": {},
+      "grades": {
+        "B09CTNCBFG": 2,
+        "B07BRX2XMV": 2,
+        "B0BKCFNSTK": 1,
+        "B0BD7WV7VR": 2,
+        "B08937TZG8": 1,
+        "B08YJWHM76": 2,
+        "B0C1F73J5M": 0,
+        "B08JLV2F1T": 1,
+        "B0BRHCJV9Q": 1,
+        "B0BKPJ33TC": 2,
+        "B0BHSJDZMY": 2,
+        "B095P1L45N": 1,
+        "B07ZF7CT86": 0,
+        "B07X4WK91V": 1,
+        "B09X9BNL7K": 2,
+        "B097TMGS6Z": 1,
+        "B0BMPJ61VN": 1
+      },
+      "pooled_count": 17
+    },
+    "q11": {
+      "query": "tripod stand",
+      "query_type": "spec_filtered",
+      "filters": {
+        "category": "Camera & Photo",
+        "in_stock": true,
+        "max_price_cents": 8000
+      },
+      "grades": {
+        "B08CZBQNSC": 1,
+        "B08YN56HLK": 1,
+        "B09TFN1SYS": 2,
+        "B0C4B6C6NL": 2,
+        "B00HHL9PL0": 2,
+        "B07GTX1VM7": 2,
+        "B0899WPT5Q": 1,
+        "B07XBX1JJ6": 1,
+        "B09XXBYG3H": 1,
+        "B09YHBTTKT": 1,
+        "B07PVF6S4L": 2,
+        "B08Z499ZN3": 1,
+        "B0B9BPRMGH": 2,
+        "B06XQJ32X3": 1,
+        "B07CZ7CNRC": 2,
+        "B0B8JYRWN4": 1
+      },
+      "pooled_count": 16
+    },
+    "q12": {
+      "query": "help boost weak wifi signal in an upstairs bedroom",
+      "query_type": "natural_language",
+      "filters": {},
+      "grades": {
+        "B0C65RFZ5J": 2,
+        "B0C6FHWXT6": 2,
+        "B0C4J61JNK": 2,
+        "B09VPPV8HP": 2,
+        "B0BTVS8SNS": 2,
+        "B09V6VVZ4N": 2,
+        "B01M15OXEW": 0,
+        "B01JOFIBV6": 2,
+        "B0BWY5MNCR": 2,
+        "B0BJJ4JZX9": 0,
+        "B0B3F8CHYV": 2
+      },
+      "pooled_count": 11
+    },
+    "q13": {
+      "query": "portable backup power for long flights",
+      "query_type": "semantic",
+      "filters": {},
+      "grades": {
+        "B076VP29T1": 2,
+        "B079Z981R2": 0,
+        "B07RS2G6TZ": 0,
+        "B08LD9NGQ2": 1,
+        "B07S4KJV6W": 0,
+        "B0BWWYXPB6": 0,
+        "B0000EZQ4G": 0,
+        "B0BVMJ56N6": 0,
+        "B0B4GK7GNQ": 0,
+        "B07845JD34": 0,
+        "B0B4GK8FBL": 0
+      },
+      "pooled_count": 11
+    },
+    "q14": {
+      "query": "screen protector iPhone tempered glass",
+      "query_type": "keyword",
+      "filters": {},
+      "grades": {
+        "B07FYS6MTC": 0,
+        "B07QB4JJV6": 0,
+        "B0B9GX98SX": 0,
+        "B0BPMNM5J3": 0,
+        "B07D2J54DH": 0,
+        "B07KTPPFPT": 0,
+        "B0BPMJ6FKN": 0,
+        "B0BPFZ3HGK": 0,
+        "B0BN51N18K": 0,
+        "B09GBLFG9B": 0,
+        "B0B1P19YNC": 0
+      },
+      "pooled_count": 11
+    },
+    "q15": {
+      "query": "charging cable",
+      "query_type": "spec_filtered",
+      "filters": {
+        "category": "Cell Phones & Accessories",
+        "in_stock": true,
+        "max_price_cents": 2500
+      },
+      "grades": {
+        "B07DGM56DH": 2,
+        "B0C5XHYGGJ": 2,
+        "B07W6JZWPQ": 2,
+        "B0BZZFPYQT": 2,
+        "B09DBJCJ5Z": 2,
+        "B0856Y5T85": 2,
+        "B097DFYY7G": 2,
+        "B0C3ZV9NNY": 2,
+        "B09X1NC7P1": 2,
+        "B099FMKZCD": 2,
+        "B0842TM2LP": 2,
+        "B0C68S5HBT": 2,
+        "B0BR6ZF28J": 2,
+        "B08HLR6QKZ": 2,
+        "B07YZ77KTJ": 2,
+        "B0BZZY2Z83": 2,
+        "B084HKBMY1": 2,
+        "B09N3K5FGP": 1
+      },
+      "pooled_count": 18
+    },
+    "q16": {
+      "query": "soundbar speaker",
+      "query_type": "spec_filtered",
+      "filters": {
+        "category": "Home Audio & Theater",
+        "in_stock": true,
+        "max_price_cents": 20000
+      },
+      "grades": {
+        "B07BHFVHQ2": 1,
+        "B0BV2M6H6H": 2,
+        "B004FV4ROA": 1,
+        "B00A6THUHQ": 1,
+        "B0BPLD4VK9": 2,
+        "B0C3GVT7KY": 1,
+        "B09Z4TZQB2": 1,
+        "B09FQMRHKT": 0,
+        "B00IKAFEQM": 1,
+        "B07WTXJNTT": 0,
+        "B00378PMUA": 1,
+        "B01AS57B0I": 1
+      },
+      "pooled_count": 12
+    },
+    "q17": {
+      "query": "keep my laptop cool while gaming for hours",
+      "query_type": "natural_language",
+      "filters": {},
+      "grades": {
+        "B0BVRR12VV": 0,
+        "B08FPXS834": 1,
+        "B08QH2TTMR": 1,
+        "B08F3Z6WVL": 0,
+        "B09N17P7XS": 0,
+        "B08DRK4KWW": 1,
+        "B002FB654W": 2,
+        "B07CS75Y88": 1,
+        "B088CT9TKF": 1,
+        "B07BMZHGDV": 1,
+        "B0BBWTJNNF": 0,
+        "B0BGGR6K4M": 2,
+        "B0032R6CPU": 2,
+        "B002ZUUB2U": 2,
+        "B0B1PTTZY2": 0
+      },
+      "pooled_count": 15
+    },
+    "q18": {
+      "query": "keep curly hair frizz free in humidity",
+      "query_type": "semantic",
+      "filters": {},
+      "grades": {
+        "B0C7LH5MP5": 2,
+        "B01BV3GBFM": 2,
+        "B00UK5YWMM": 1,
+        "B00WAOH7NW": 2,
+        "B07PQTBRZ2": 2,
+        "B01BV3G3OQ": 2,
+        "B08HGQ6GHN": 1,
+        "B07RY6BQVZ": 1,
+        "B00IAAO4QS": 2,
+        "B09D8RX13D": 1,
+        "B07YRPB99Z": 1,
+        "B08GHS3TZL": 0
+      },
+      "pooled_count": 12
+    },
+    "q19": {
+      "query": "hyaluronic acid facial serum",
+      "query_type": "keyword",
+      "filters": {},
+      "grades": {
+        "B07PNNN9PV": 2,
+        "B08X8NN9DC": 2,
+        "B0C4LR3NZT": 1,
+        "B07Y5PGF8R": 2,
+        "B07BTSMXLT": 0,
+        "B07FBKKVMJ": 0,
+        "B00JJV1Q72": 0,
+        "B00ITX69CS": 0,
+        "B019D1XQ4S": 2,
+        "B088FXWCTF": 2,
+        "B0979C2GB1": 2,
+        "B09HNCVHNS": 2,
+        "B07XKWJRWQ": 1,
+        "B00YZ3AB66": 1,
+        "B0891M9C1W": 0
+      },
+      "pooled_count": 15
+    },
+    "q20": {
+      "query": "moisturizer cream",
+      "query_type": "spec_filtered",
+      "filters": {
+        "category": "All Beauty",
+        "in_stock": true,
+        "max_price_cents": 4000
+      },
+      "grades": {
+        "B01IAE1UVA": 2,
+        "B082W83KLH": 1,
+        "B0948Z6CGC": 1,
+        "B0009ET4SG": 2,
+        "B00N2DNLV2": 2,
+        "B00FPE6UH8": 2,
+        "B01H7XLXY4": 2,
+        "B00IYYLGQQ": 2,
+        "B07RYFH668": 1,
+        "B09BFHR5XT": 1,
+        "B08YK8B89C": 2,
+        "B07NWY2RWM": 1,
+        "B08NSZ55RX": 1,
+        "B07FWC7Y1J": 2,
+        "B072379PFP": 1,
+        "B08F2ZJP48": 2,
+        "B08543ZBL8": 1,
+        "B000R8XDDQ": 0,
+        "B07TTDGWTD": 1,
+        "B07YVNVGX4": 1
+      },
+      "pooled_count": 20
+    },
+    "q21": {
+      "query": "gentle cleanser for sensitive dry skin",
+      "query_type": "natural_language",
+      "filters": {},
+      "grades": {
+        "B0BQ4LFZQJ": 2,
+        "B00PEU5D1W": 0,
+        "B008P06GSC": 1,
+        "B01CPU9U3U": 1,
+        "B08PVWB5XP": 0,
+        "B00IXXXC2E": 1,
+        "B000K7IVAE": 1,
+        "B01EUISB9Y": 0,
+        "B08415FNQ8": 2,
+        "B0B7BTFBMT": 0,
+        "B07X3RJN9L": 2,
+        "B09FWC3QZG": 0,
+        "B08YNNPJXQ": 0,
+        "B07BVYZR3B": 0,
+        "B00I3PRAR0": 1,
+        "B01IWLZSLO": 1,
+        "B08SQKBBP8": 0,
+        "B09KYJJ3D5": 0,
+        "B07PW5T549": 0,
+        "B09X23VTSQ": 2
+      },
+      "pooled_count": 20
+    },
+    "q22": {
+      "query": "give thin eyelashes more length and volume",
+      "query_type": "semantic",
+      "filters": {},
+      "grades": {
+        "B09BTDFZL5": 1,
+        "B0B2C5MH68": 2,
+        "B08MRRNL18": 2,
+        "B0B5XFVSXY": 1,
+        "B09G9GTVQV": 1,
+        "B07SSWWR3N": 2,
+        "B00AWQUB4M": 2,
+        "B01M2AGU0W": 2,
+        "B093H8ZWM9": 2,
+        "B00KDIW98K": 1,
+        "B07ZRTPCJ9": 1,
+        "B07KPBG89Z": 1
+      },
+      "pooled_count": 12
+    },
+    "q23": {
+      "query": "matte liquid lipstick",
+      "query_type": "keyword",
+      "filters": {},
+      "grades": {
+        "B09LPZBRM1": 2,
+        "B0BC1RS4HN": 2,
+        "B07J49V3H1": 2,
+        "B08FZJR17J": 2,
+        "B09NYD16C9": 2,
+        "B09NYH844B": 2,
+        "B09NYDH5BQ": 2,
+        "B072JG9WW8": 2,
+        "B08TY8G5SM": 2,
+        "B07LC4HJYT": 2,
+        "B08GZ55PQ3": 2,
+        "B07LC43TXZ": 2,
+        "B078HXXG8H": 1,
+        "B00TBXUXPO": 1,
+        "B018WCSZZ4": 1
+      },
+      "pooled_count": 15
+    },
+    "q24": {
+      "query": "makeup brush set",
+      "query_type": "spec_filtered",
+      "filters": {
+        "category": "All Beauty",
+        "in_stock": true,
+        "max_price_cents": 3500
+      },
+      "grades": {
+        "B014C6NF54": 2,
+        "B07YG4PRTN": 2,
+        "B09X18HLPX": 2,
+        "B018U5HKKY": 2,
+        "B08HH2TJ5Y": 2,
+        "B08HNBXWWF": 2,
+        "B092J9PSYB": 2,
+        "B078PJDX3L": 2,
+        "B09ZQTRVPQ": 1,
+        "B0B68NKTC4": 1,
+        "B07G19ZXWB": 2,
+        "B077MBSMNH": 2,
+        "B076Z7K7ML": 0,
+        "B081RMZN1H": 1
+      },
+      "pooled_count": 14
+    },
+    "q25": {
+      "query": "soothe irritated scalp and reduce dry flakes",
+      "query_type": "natural_language",
+      "filters": {},
+      "grades": {
+        "B07PDNV3L3": 2,
+        "B01MYXU0JM": 2,
+        "B003GU0YQ6": 1,
+        "B0B3G3DCN6": 2,
+        "B07G1638GL": 0,
+        "B0BPM7SBDK": 1,
+        "B003S5LCGU": 0,
+        "B001SAU6I2": 1,
+        "B07VMGV3SK": 1,
+        "B0757B8GM8": 1,
+        "B0055FF3SE": 1,
+        "B00O5B7RCE": 0
+      },
+      "pooled_count": 12
+    }
+  }
+}

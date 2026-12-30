@@ -1,0 +1,180 @@
+[
+  {
+    "id": "q01",
+    "query": "compact fast charger for laptop",
+    "query_type": "semantic",
+    "filters": {}
+  },
+  {
+    "id": "q02",
+    "query": "wireless bluetooth earbuds",
+    "query_type": "keyword",
+    "filters": {}
+  },
+  {
+    "id": "q03",
+    "query": "noise cancelling headphones",
+    "query_type": "spec_filtered",
+    "filters": {
+      "category": "All Electronics",
+      "in_stock": true,
+      "max_price_cents": 15000
+    }
+  },
+  {
+    "id": "q04",
+    "query": "quiet wireless mouse for small hands",
+    "query_type": "natural_language",
+    "filters": {}
+  },
+  {
+    "id": "q05",
+    "query": "protective travel case for DSLR camera lens",
+    "query_type": "semantic",
+    "filters": {}
+  },
+  {
+    "id": "q06",
+    "query": "USB-C hub HDMI adapter",
+    "query_type": "keyword",
+    "filters": {}
+  },
+  {
+    "id": "q07",
+    "query": "external SSD drive",
+    "query_type": "spec_filtered",
+    "filters": {
+      "category": "Computers",
+      "in_stock": true,
+      "max_price_cents": 15000
+    }
+  },
+  {
+    "id": "q08",
+    "query": "something to mount my phone securely in the car dashboard",
+    "query_type": "natural_language",
+    "filters": {}
+  },
+  {
+    "id": "q09",
+    "query": "waterproof bluetooth speaker for shower",
+    "query_type": "semantic",
+    "filters": {}
+  },
+  {
+    "id": "q10",
+    "query": "mechanical gaming keyboard",
+    "query_type": "keyword",
+    "filters": {}
+  },
+  {
+    "id": "q11",
+    "query": "tripod stand",
+    "query_type": "spec_filtered",
+    "filters": {
+      "category": "Camera & Photo",
+      "in_stock": true,
+      "max_price_cents": 8000
+    }
+  },
+  {
+    "id": "q12",
+    "query": "help boost weak wifi signal in an upstairs bedroom",
+    "query_type": "natural_language",
+    "filters": {}
+  },
+  {
+    "id": "q13",
+    "query": "portable backup power for long flights",
+    "query_type": "semantic",
+    "filters": {}
+  },
+  {
+    "id": "q14",
+    "query": "screen protector iPhone tempered glass",
+    "query_type": "keyword",
+    "filters": {}
+  },
+  {
+    "id": "q15",
+    "query": "charging cable",
+    "query_type": "spec_filtered",
+    "filters": {
+      "category": "Cell Phones & Accessories",
+      "in_stock": true,
+      "max_price_cents": 2500
+    }
+  },
+  {
+    "id": "q16",
+    "query": "soundbar speaker",
+    "query_type": "spec_filtered",
+    "filters": {
+      "category": "Home Audio & Theater",
+      "in_stock": true,
+      "max_price_cents": 20000
+    }
+  },
+  {
+    "id": "q17",
+    "query": "keep my laptop cool while gaming for hours",
+    "query_type": "natural_language",
+    "filters": {}
+  },
+  {
+    "id": "q18",
+    "query": "keep curly hair frizz free in humidity",
+    "query_type": "semantic",
+    "filters": {}
+  },
+  {
+    "id": "q19",
+    "query": "hyaluronic acid facial serum",
+    "query_type": "keyword",
+    "filters": {}
+  },
+  {
+    "id": "q20",
+    "query": "moisturizer cream",
+    "query_type": "spec_filtered",
+    "filters": {
+      "category": "All Beauty",
+      "in_stock": true,
+      "max_price_cents": 4000
+    }
+  },
+  {
+    "id": "q21",
+    "query": "gentle cleanser for sensitive dry skin",
+    "query_type": "natural_language",
+    "filters": {}
+  },
+  {
+    "id": "q22",
+    "query": "give thin eyelashes more length and volume",
+    "query_type": "semantic",
+    "filters": {}
+  },
+  {
+    "id": "q23",
+    "query": "matte liquid lipstick",
+    "query_type": "keyword",
+    "filters": {}
+  },
+  {
+    "id": "q24",
+    "query": "makeup brush set",
+    "query_type": "spec_filtered",
+    "filters": {
+      "category": "All Beauty",
+      "in_stock": true,
+      "max_price_cents": 3500
+    }
+  },
+  {
+    "id": "q25",
+    "query": "soothe irritated scalp and reduce dry flakes",
+    "query_type": "natural_language",
+    "filters": {}
+  }
+]
