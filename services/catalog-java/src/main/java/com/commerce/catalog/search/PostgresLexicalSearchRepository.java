@@ -37,6 +37,32 @@ public class PostgresLexicalSearchRepository {
 			LIMIT :limit
 			""";
 
+	private static final String RELAXED_SEARCH_SQL = """
+			WITH q AS (
+			    SELECT replace(
+			        plainto_tsquery('english', :query)::text,
+			        ' & ',
+			        ' | '
+			    )::tsquery AS query
+			)
+			SELECT p.id, p.sku, p.title, p.brand, p.category, p.price_cents,
+			       p.currency, p.in_stock, p.attributes,
+			       row_number() OVER (
+			           ORDER BY ts_rank(p.search_vector, q.query) DESC, p.id ASC
+			       ) AS lexical_rank
+			FROM products p
+			CROSS JOIN q
+			WHERE q.query::text <> ''
+			  AND p.search_vector @@ q.query
+			  AND (CAST(:category AS text) IS NULL OR p.category = CAST(:category AS text))
+			  AND (CAST(:brand AS text) IS NULL OR p.brand = CAST(:brand AS text))
+			  AND (CAST(:inStock AS boolean) IS NULL OR p.in_stock = CAST(:inStock AS boolean))
+			  AND (CAST(:minPriceCents AS bigint) IS NULL OR p.price_cents >= CAST(:minPriceCents AS bigint))
+			  AND (CAST(:maxPriceCents AS bigint) IS NULL OR p.price_cents <= CAST(:maxPriceCents AS bigint))
+			ORDER BY ts_rank(p.search_vector, q.query) DESC, p.id ASC
+			LIMIT :limit
+			""";
+
 	private final NamedParameterJdbcTemplate jdbcTemplate;
 	private final ObjectMapper objectMapper;
 
@@ -63,7 +89,11 @@ public class PostgresLexicalSearchRepository {
 				.addValue("inStock", inStock)
 				.addValue("minPriceCents", minPriceCents)
 				.addValue("maxPriceCents", maxPriceCents);
-		return jdbcTemplate.query(SEARCH_SQL, parameters, this::mapResult);
+		List<SearchResultItem> results = jdbcTemplate.query(SEARCH_SQL, parameters, this::mapResult);
+		if (!results.isEmpty()) {
+			return results;
+		}
+		return jdbcTemplate.query(RELAXED_SEARCH_SQL, parameters, this::mapResult);
 	}
 
 	private SearchResultItem mapResult(ResultSet resultSet, int rowNumber) throws SQLException {

@@ -20,6 +20,11 @@ class Settings(BaseSettings):
     rerank_candidates: int = 12
     rerank_max_length: int = 160
     enable_embedding_worker: bool = True
+    llm_provider: str = "gemini"
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-3.5-flash-lite"
+    rag_top_k: int = 5
+    rag_timeout_seconds: float = 15.0
 
 
 @lru_cache

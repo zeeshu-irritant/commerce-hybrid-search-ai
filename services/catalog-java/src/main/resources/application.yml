@@ -45,6 +45,15 @@ resilience4j:
         permittedNumberOfCallsInHalfOpenState: 2
         automaticTransitionFromOpenToHalfOpenEnabled: true
         registerHealthIndicator: true
+      aiAsk:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 3
+        failureRateThreshold: 50
+        waitDurationInOpenState: 20s
+        permittedNumberOfCallsInHalfOpenState: 2
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        registerHealthIndicator: true
 
 app:
   search:
@@ -53,6 +62,7 @@ app:
     base-url: ${AI_SEARCH_BASE_URL:http://localhost:8000}
     connect-timeout-ms: 500
     read-timeout-ms: 1500
+    ask-read-timeout-ms: 15000
   aws:
     region: ${AWS_REGION:ap-south-1}
     sqs:

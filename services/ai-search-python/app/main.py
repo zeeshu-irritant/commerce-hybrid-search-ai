@@ -11,6 +11,8 @@ from psycopg_pool import AsyncConnectionPool
 from app.config import get_settings
 from app.db import create_pool
 from app.embeddings import EmbeddingService
+from app.llm import GeminiLLMProvider, LLMProvider
+from app.rag import AskRequest, AskResponse, execute_ask
 from app.reranker import RerankerService
 from app.search import SearchRequest, SearchResponse, execute_search
 from app.worker import run_embedding_worker
@@ -40,6 +42,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.db_pool = pool
     app.state.embedder = embedder
     app.state.reranker = reranker
+    llm_provider: LLMProvider | None = None
+    if settings.llm_provider.lower() == "gemini" and settings.gemini_api_key:
+        llm_provider = GeminiLLMProvider(settings)
+    elif settings.llm_provider.lower() == "gemini":
+        logger.warning("GEMINI_API_KEY is not configured; /internal/ask will return 503")
+    app.state.llm_provider = llm_provider
 
     await asyncio.gather(
         asyncio.to_thread(embedder.load),
@@ -112,4 +120,21 @@ async def internal_search(payload: SearchRequest, request: Request) -> SearchRes
         reranker,
         payload,
         rerank_candidates=settings.rerank_candidates,
+    )
+
+
+@app.post("/internal/ask", response_model=AskResponse)
+async def internal_ask(payload: AskRequest, request: Request) -> AskResponse:
+    pool: AsyncConnectionPool = request.app.state.db_pool
+    embedder: EmbeddingService = request.app.state.embedder
+    reranker: RerankerService = request.app.state.reranker
+    llm_provider: LLMProvider | None = request.app.state.llm_provider
+    settings = request.app.state.settings
+    return await execute_ask(
+        pool,
+        embedder,
+        reranker,
+        llm_provider,
+        settings,
+        payload,
     )

@@ -2,6 +2,7 @@ package com.commerce.catalog.search;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -20,6 +21,7 @@ public class SearchService {
 	private final CircuitBreaker circuitBreaker;
 
 	public SearchService(
+			@Qualifier("aiSearchRestClient")
 			RestClient aiSearchRestClient,
 			PostgresLexicalSearchRepository fallbackRepository,
 			SearchCacheService searchCacheService,

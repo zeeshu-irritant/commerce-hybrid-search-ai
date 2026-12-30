@@ -12,6 +12,7 @@ dependencies = [
     "boto3",
     "sentence-transformers",
     "torch",
+    "google-genai",
 ]
 
 [tool.uv]
