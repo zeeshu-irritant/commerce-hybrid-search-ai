@@ -121,6 +121,8 @@ async def internal_search(payload: SearchRequest, request: Request) -> SearchRes
         reranker,
         payload,
         rerank_candidates=settings.rerank_candidates,
+        rerank_ce_weight=settings.rerank_ce_weight,
+        rerank_blend_k=settings.rerank_blend_k,
     )
 
 

@@ -1,6 +1,11 @@
 package com.commerce.catalog.ask;
 
+import java.io.EOFException;
+import java.net.ConnectException;
+import java.net.NoRouteToHostException;
+import java.net.SocketException;
 import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
 import java.net.http.HttpTimeoutException;
 import java.util.List;
 import java.util.Set;
@@ -137,42 +142,60 @@ public class AskService {
 	}
 
 	String classifyFailure(Exception exception) {
-		if (exception instanceof CallNotPermittedException) {
-			return "CIRCUIT_OPEN";
-		}
-		if (exception instanceof RestClientResponseException responseException) {
-			HttpHeaders headers = responseException.getResponseHeaders();
-			if (headers != null) {
-				String headerValue = headers.getFirst(LLM_ERROR_CODE_HEADER);
-				if (headerValue != null && !headerValue.isBlank()) {
-					return headerValue.strip();
-				}
+		boolean sawResourceAccess = false;
+		boolean sawUnreachableIo = false;
+
+		Throwable current = exception;
+		int depth = 0;
+		while (current != null && depth < 10) {
+			if (current instanceof CallNotPermittedException) {
+				return "CIRCUIT_OPEN";
 			}
-			return switch (responseException.getStatusCode().value()) {
-				case 429 -> "LLM_QUOTA_EXCEEDED";
-				case 402 -> "LLM_BILLING_EXHAUSTED";
-				case 401, 403 -> "LLM_AUTH_ERROR";
-				case 504 -> "LLM_TIMEOUT";
-				default -> "LLM_UNAVAILABLE";
-			};
+			if (current instanceof RestClientResponseException responseException) {
+				return classifyHttpError(responseException);
+			}
+			if (current instanceof SocketTimeoutException || current instanceof HttpTimeoutException) {
+				return "LLM_TIMEOUT";
+			}
+			if (current instanceof ResourceAccessException) {
+				sawResourceAccess = true;
+			}
+			if (current instanceof ConnectException
+					|| current instanceof UnknownHostException
+					|| current instanceof NoRouteToHostException
+					|| current instanceof SocketException
+					|| current instanceof EOFException) {
+				sawUnreachableIo = true;
+			}
+			Throwable next = current.getCause();
+			if (next == current) {
+				break;
+			}
+			current = next;
+			depth++;
 		}
-		if (exception instanceof ResourceAccessException) {
-			return hasTimeoutCause(exception) ? "LLM_TIMEOUT" : "AI_SERVICE_UNREACHABLE";
+
+		if (sawResourceAccess || sawUnreachableIo) {
+			return "AI_SERVICE_UNREACHABLE";
 		}
 		return "LLM_UNAVAILABLE";
 	}
 
-	private boolean hasTimeoutCause(Throwable throwable) {
-		Throwable current = throwable.getCause();
-		int depth = 0;
-		while (current != null && depth < 10) {
-			if (current instanceof SocketTimeoutException || current instanceof HttpTimeoutException) {
-				return true;
+	private String classifyHttpError(RestClientResponseException responseException) {
+		HttpHeaders headers = responseException.getResponseHeaders();
+		if (headers != null) {
+			String headerValue = headers.getFirst(LLM_ERROR_CODE_HEADER);
+			if (headerValue != null && !headerValue.isBlank()) {
+				return headerValue.strip();
 			}
-			current = current.getCause();
-			depth++;
 		}
-		return false;
+		return switch (responseException.getStatusCode().value()) {
+			case 429 -> "LLM_QUOTA_EXCEEDED";
+			case 402 -> "LLM_BILLING_EXHAUSTED";
+			case 401, 403 -> "LLM_AUTH_ERROR";
+			case 504 -> "LLM_TIMEOUT";
+			default -> "LLM_UNAVAILABLE";
+		};
 	}
 
 	private String normalizeOptionalText(String value) {

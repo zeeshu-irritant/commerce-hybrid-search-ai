@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -19,6 +20,8 @@ class Settings(BaseSettings):
     reranker_model_name: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
     rerank_candidates: int = 12
     rerank_max_length: int = 160
+    rerank_ce_weight: float = Field(default=0.45, ge=0.0, le=1.0)
+    rerank_blend_k: int = Field(default=10, ge=1)
     enable_embedding_worker: bool = True
     llm_provider: str = "gemini"
     gemini_api_key: str | None = None

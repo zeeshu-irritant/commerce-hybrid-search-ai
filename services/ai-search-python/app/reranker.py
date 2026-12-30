@@ -46,13 +46,18 @@ class RerankerService:
         query: str,
         candidates: list[dict[str, Any]],
         top_k: int,
+        ce_weight: float = 0.45,
+        blend_k: int = 10,
     ) -> list[dict[str, Any]]:
-        """Rescore candidate products with the Cross-Encoder and return top_k descending."""
+        """Rescore candidates with Cross-Encoder and optionally blend with Stage 1 RRF rank."""
         if not candidates or top_k <= 0:
             return []
         if self._model is None:
             self.load()
         assert self._model is not None
+
+        clamped_weight = max(0.0, min(1.0, float(ce_weight)))
+        smoothing_k = max(1, int(blend_k))
 
         pairs = [
             (
@@ -70,11 +75,23 @@ class RerankerService:
                 show_progress_bar=False,
             )
 
-        scored: list[dict[str, Any]] = []
-        for item, score in zip(candidates, scores, strict=True):
+        entries: list[tuple[dict[str, Any], int]] = []
+        for rrf_rank, (item, score) in enumerate(zip(candidates, scores, strict=True), start=1):
             enriched = dict(item)
             enriched["rerank_score"] = float(score)
-            scored.append(enriched)
+            entries.append((enriched, rrf_rank))
 
-        scored.sort(key=lambda item: item["rerank_score"], reverse=True)
-        return scored[:top_k]
+        if clamped_weight >= 1.0:
+            entries.sort(key=lambda entry: (-entry[0]["rerank_score"], entry[1]))
+            return [entry[0] for entry in entries[:top_k]]
+
+        ce_ordered = sorted(entries, key=lambda entry: (-entry[0]["rerank_score"], entry[1]))
+        ranked: list[tuple[float, float, int, dict[str, Any]]] = []
+        for ce_rank, (enriched, rrf_rank) in enumerate(ce_ordered, start=1):
+            blend_score = ((1.0 - clamped_weight) / (smoothing_k + rrf_rank)) + (
+                clamped_weight / (smoothing_k + ce_rank)
+            )
+            ranked.append((blend_score, enriched["rerank_score"], rrf_rank, enriched))
+
+        ranked.sort(key=lambda row: (-row[0], -row[1], row[2]))
+        return [row[3] for row in ranked[:top_k]]

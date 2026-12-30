@@ -277,6 +277,8 @@ async def execute_search(
     reranker: RerankerService,
     req: SearchRequest,
     rerank_candidates: int = 12,
+    rerank_ce_weight: float = 0.45,
+    rerank_blend_k: int = 10,
 ) -> SearchResponse:
     total_start = time.monotonic()
     timings = SearchTimings()
@@ -322,6 +324,8 @@ async def execute_search(
             req.query,
             finalists,
             req.limit,
+            rerank_ce_weight,
+            rerank_blend_k,
         )
         timings.rerank_ms = round((time.monotonic() - rerank_start) * 1000.0, 2)
         reranked = True
