@@ -13,6 +13,7 @@ dependencies = [
     "sentence-transformers",
     "torch",
     "google-genai",
+    "httpx",
 ]
 
 [tool.uv]

@@ -1,34 +1,50 @@
 package com.commerce.catalog.ask;
 
+import java.net.SocketTimeoutException;
+import java.net.http.HttpTimeoutException;
 import java.util.List;
+import java.util.Set;
 
 import com.commerce.catalog.search.PublicSearchResponse;
 import com.commerce.catalog.search.SearchService;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 
 @Service
 public class AskService {
 
 	private static final Logger logger = LoggerFactory.getLogger(AskService.class);
+	private static final String LLM_ERROR_CODE_HEADER = "X-LLM-Error-Code";
+	private static final Set<String> ALERT_REASONS = Set.of(
+			"LLM_QUOTA_EXCEEDED",
+			"LLM_BILLING_EXHAUSTED",
+			"LLM_AUTH_ERROR");
 
 	private final RestClient restClient;
 	private final CircuitBreaker circuitBreaker;
 	private final SearchService searchService;
+	private final MeterRegistry meterRegistry;
 
 	public AskService(
 			@Qualifier("aiAskRestClient") RestClient restClient,
 			CircuitBreakerRegistry circuitBreakerRegistry,
-			SearchService searchService) {
+			SearchService searchService,
+			MeterRegistry meterRegistry) {
 		this.restClient = restClient;
 		this.circuitBreaker = circuitBreakerRegistry.circuitBreaker("aiAsk");
 		this.searchService = searchService;
+		this.meterRegistry = meterRegistry;
 	}
 
 	public PublicAskResponse ask(AskRequest request) {
@@ -53,6 +69,19 @@ public class AskService {
 				}
 				return askResponse;
 			});
+
+			String safeProvider = (response.provider() == null || response.provider().isBlank())
+					? "unknown"
+					: response.provider().strip();
+			String safeModel = (response.model() == null || response.model().isBlank())
+					? "unknown"
+					: response.model().strip();
+			meterRegistry.counter(
+					"rag.llm.success.total",
+					"provider", safeProvider,
+					"model", safeModel)
+					.increment();
+
 			return new PublicAskResponse(
 					response.question(),
 					response.answer(),
@@ -61,12 +90,27 @@ public class AskService {
 					false,
 					"ai-rag",
 					response.model(),
+					response.provider(),
+					null,
 					response.citations() == null
 							? List.of()
 							: response.citations().stream().map(PublicAskCitation::from).toList(),
 					response.retrievedProducts() == null ? List.of() : response.retrievedProducts());
 		} catch (Exception exception) {
-			logger.warn("AI ask request failed; using search fallback", exception);
+			String reason = classifyFailure(exception);
+			if (ALERT_REASONS.contains(reason)) {
+				logger.error(
+						"AI ask request failed with reason={} ({}); using search fallback",
+						reason,
+						exception.getClass().getSimpleName());
+			} else {
+				logger.warn(
+						"AI ask request failed with reason={} ({}); using search fallback",
+						reason,
+						exception.getClass().getSimpleName());
+			}
+			meterRegistry.counter("rag.llm.fallback.total", "reason", reason).increment();
+
 			PublicSearchResponse searchResponse = searchService.search(
 					request.question(),
 					request.topK(),
@@ -85,9 +129,50 @@ public class AskService {
 					true,
 					"search-fallback",
 					"fallback",
+					null,
+					reason,
 					List.of(),
 					searchResponse.results());
 		}
+	}
+
+	String classifyFailure(Exception exception) {
+		if (exception instanceof CallNotPermittedException) {
+			return "CIRCUIT_OPEN";
+		}
+		if (exception instanceof RestClientResponseException responseException) {
+			HttpHeaders headers = responseException.getResponseHeaders();
+			if (headers != null) {
+				String headerValue = headers.getFirst(LLM_ERROR_CODE_HEADER);
+				if (headerValue != null && !headerValue.isBlank()) {
+					return headerValue.strip();
+				}
+			}
+			return switch (responseException.getStatusCode().value()) {
+				case 429 -> "LLM_QUOTA_EXCEEDED";
+				case 402 -> "LLM_BILLING_EXHAUSTED";
+				case 401, 403 -> "LLM_AUTH_ERROR";
+				case 504 -> "LLM_TIMEOUT";
+				default -> "LLM_UNAVAILABLE";
+			};
+		}
+		if (exception instanceof ResourceAccessException) {
+			return hasTimeoutCause(exception) ? "LLM_TIMEOUT" : "AI_SERVICE_UNREACHABLE";
+		}
+		return "LLM_UNAVAILABLE";
+	}
+
+	private boolean hasTimeoutCause(Throwable throwable) {
+		Throwable current = throwable.getCause();
+		int depth = 0;
+		while (current != null && depth < 10) {
+			if (current instanceof SocketTimeoutException || current instanceof HttpTimeoutException) {
+				return true;
+			}
+			current = current.getCause();
+			depth++;
+		}
+		return false;
 	}
 
 	private String normalizeOptionalText(String value) {

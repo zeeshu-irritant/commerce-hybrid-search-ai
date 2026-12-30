@@ -11,7 +11,7 @@ from psycopg_pool import AsyncConnectionPool
 from app.config import get_settings
 from app.db import create_pool
 from app.embeddings import EmbeddingService
-from app.llm import GeminiLLMProvider, LLMProvider
+from app.llm import ResilientLLMRouter
 from app.rag import AskRequest, AskResponse, execute_ask
 from app.reranker import RerankerService
 from app.search import SearchRequest, SearchResponse, execute_search
@@ -42,12 +42,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.db_pool = pool
     app.state.embedder = embedder
     app.state.reranker = reranker
-    llm_provider: LLMProvider | None = None
-    if settings.llm_provider.lower() == "gemini" and settings.gemini_api_key:
-        llm_provider = GeminiLLMProvider(settings)
-    elif settings.llm_provider.lower() == "gemini":
-        logger.warning("GEMINI_API_KEY is not configured; /internal/ask will return 503")
-    app.state.llm_provider = llm_provider
+    llm_router = ResilientLLMRouter(settings)
+    if llm_router.get_status()["configured_slots"] == 0:
+        logger.warning("No LLM providers are configured; /internal/ask will return 503")
+    app.state.llm_router = llm_router
 
     await asyncio.gather(
         asyncio.to_thread(embedder.load),
@@ -68,6 +66,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             worker_task.cancel()
             with suppress(asyncio.CancelledError):
                 await worker_task
+        await llm_router.aclose()
         await pool.close()
 
 
@@ -97,6 +96,7 @@ async def health(request: Request) -> JSONResponse:
 
     products_count = int(row[0]) if row else 0
     embeddings_count = int(row[1]) if row else 0
+    llm_router: ResilientLLMRouter = request.app.state.llm_router
     return JSONResponse(
         status_code=200,
         content={
@@ -104,6 +104,7 @@ async def health(request: Request) -> JSONResponse:
             "database": "up",
             "products_count": products_count,
             "embeddings_count": embeddings_count,
+            "llm": llm_router.get_status(),
         },
     )
 
@@ -128,13 +129,13 @@ async def internal_ask(payload: AskRequest, request: Request) -> AskResponse:
     pool: AsyncConnectionPool = request.app.state.db_pool
     embedder: EmbeddingService = request.app.state.embedder
     reranker: RerankerService = request.app.state.reranker
-    llm_provider: LLMProvider | None = request.app.state.llm_provider
+    llm_router: ResilientLLMRouter = request.app.state.llm_router
     settings = request.app.state.settings
     return await execute_ask(
         pool,
         embedder,
         reranker,
-        llm_provider,
+        llm_router,
         settings,
         payload,
     )

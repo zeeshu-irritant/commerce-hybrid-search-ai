@@ -1,4 +1,3 @@
-import asyncio
 import time
 from typing import Any
 from uuid import UUID
@@ -8,7 +7,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from psycopg_pool import AsyncConnectionPool
 
 from app.config import Settings
-from app.llm import LLMProvider
+from app.llm import LLMErrorCode, LLMProviderError, ResilientLLMRouter
 from app.search import SearchRequest, SearchResultItem, execute_search
 
 
@@ -69,6 +68,7 @@ class AskResponse(BaseModel):
     has_sufficient_info: bool
     grounded: bool
     model: str
+    provider: str | None = None
     citations: list[CitationItem]
     retrieved_products: list[SearchResultItem]
     timings_ms: RagTimings
@@ -78,7 +78,7 @@ async def execute_ask(
     pool: AsyncConnectionPool,
     embedder: Any,
     reranker: Any,
-    llm_provider: LLMProvider | None,
+    llm_router: ResilientLLMRouter,
     settings: Settings,
     request: AskRequest,
 ) -> AskResponse:
@@ -112,7 +112,8 @@ async def execute_ask(
             answer="No matching products were retrieved from the catalog.",
             has_sufficient_info=False,
             grounded=True,
-            model=llm_provider.model_name if llm_provider is not None else settings.gemini_model,
+            model=llm_router.default_model_name(),
+            provider=None,
             citations=[],
             retrieved_products=[],
             timings_ms=RagTimings(
@@ -120,12 +121,6 @@ async def execute_ask(
                 generation_ms=0.0,
                 total_ms=round(total_ms, 2),
             ),
-        )
-
-    if llm_provider is None:
-        raise HTTPException(
-            status_code=503,
-            detail="Gemini LLM is unavailable because GEMINI_API_KEY is not configured",
         )
 
     product_ids = [product.id for product in products]
@@ -163,16 +158,20 @@ async def execute_ask(
 
     generation_start = time.monotonic()
     try:
-        generated = await llm_provider.generate_answer(request.question, llm_context)
-    except asyncio.TimeoutError as exception:
+        generated, provider_slot, model_name = await llm_router.generate_answer(
+            request.question,
+            llm_context,
+        )
+    except LLMProviderError as exception:
+        status_code = 429 if exception.code == LLMErrorCode.LLM_QUOTA_EXCEEDED else 503
         raise HTTPException(
-            status_code=503,
-            detail="The Gemini RAG generation timed out",
-        ) from exception
-    except Exception as exception:
-        raise HTTPException(
-            status_code=503,
-            detail=f"The Gemini RAG generation failed: {exception}",
+            status_code=status_code,
+            headers={"X-LLM-Error-Code": exception.code.value},
+            detail={
+                "error_code": exception.code.value,
+                "message": exception.message,
+                "providers_tried": exception.providers_tried or [],
+            },
         ) from exception
     generation_ms = (time.monotonic() - generation_start) * 1000.0
 
@@ -204,7 +203,8 @@ async def execute_ask(
         answer=generated.answer,
         has_sufficient_info=generated.has_sufficient_info,
         grounded=grounded,
-        model=llm_provider.model_name,
+        model=model_name,
+        provider=provider_slot,
         citations=citations,
         retrieved_products=products,
         timings_ms=RagTimings(

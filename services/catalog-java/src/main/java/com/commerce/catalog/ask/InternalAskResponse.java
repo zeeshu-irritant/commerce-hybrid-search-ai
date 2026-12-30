@@ -11,6 +11,7 @@ public record InternalAskResponse(
 		@JsonProperty("has_sufficient_info") boolean hasSufficientInfo,
 		boolean grounded,
 		String model,
+		@JsonProperty("provider") String provider,
 		List<InternalAskCitation> citations,
 		@JsonProperty("retrieved_products") List<SearchResultItem> retrievedProducts,
 		@JsonProperty("timings_ms") InternalAskTimings timingsMs) {

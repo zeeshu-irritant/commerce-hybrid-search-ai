@@ -22,7 +22,15 @@ class Settings(BaseSettings):
     enable_embedding_worker: bool = True
     llm_provider: str = "gemini"
     gemini_api_key: str | None = None
+    gemini_api_keys: str | None = None
     gemini_model: str = "gemini-3.5-flash-lite"
+    openai_compat_name: str = "openai-compat"
+    openai_compat_base_url: str | None = None
+    openai_compat_api_key: str | None = None
+    openai_compat_model: str | None = None
+    llm_fallback_order: str = "gemini,openai_compat"
+    llm_quota_cooldown_seconds: int = 60
+    llm_daily_quota_cooldown_seconds: int = 900
     rag_top_k: int = 5
     rag_timeout_seconds: float = 15.0
 

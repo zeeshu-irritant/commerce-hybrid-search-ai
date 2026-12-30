@@ -12,6 +12,8 @@ public record PublicAskResponse(
 		boolean degraded,
 		String source,
 		String model,
+		String provider,
+		String degradedReason,
 		List<PublicAskCitation> citations,
 		List<SearchResultItem> retrievedProducts) {
 }

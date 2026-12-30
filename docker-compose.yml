@@ -54,7 +54,15 @@ services:
     environment:
       DATABASE_URL: postgresql://commerce_user:commerce_password@postgres:5432/commerce
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_API_KEYS: ${GEMINI_API_KEYS:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      OPENAI_COMPAT_NAME: ${OPENAI_COMPAT_NAME:-openai-compat}
+      OPENAI_COMPAT_BASE_URL: ${OPENAI_COMPAT_BASE_URL:-}
+      OPENAI_COMPAT_API_KEY: ${OPENAI_COMPAT_API_KEY:-}
+      OPENAI_COMPAT_MODEL: ${OPENAI_COMPAT_MODEL:-}
+      LLM_FALLBACK_ORDER: ${LLM_FALLBACK_ORDER:-gemini,openai_compat}
+      LLM_QUOTA_COOLDOWN_SECONDS: ${LLM_QUOTA_COOLDOWN_SECONDS:-60}
+      LLM_DAILY_QUOTA_COOLDOWN_SECONDS: ${LLM_DAILY_QUOTA_COOLDOWN_SECONDS:-900}
       AWS_REGION: ap-south-1
       AWS_SQS_ENDPOINT: http://localstack:4566
       SQS_CATALOG_EVENTS_QUEUE_URL: http://localstack:4566/000000000000/catalog-events
