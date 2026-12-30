@@ -161,4 +161,8 @@ public class Product {
 		this.inStock = inStock;
 		this.attributes = (attributes == null) ? new HashMap<>() : new HashMap<>(attributes);
 	}
+
+	public void updateVariantStock(boolean inStock) {
+		this.inStock = inStock;
+	}
 }

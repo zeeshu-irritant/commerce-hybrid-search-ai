@@ -9,7 +9,7 @@ from psycopg import Error as PsycopgError
 from psycopg_pool import AsyncConnectionPool
 
 from app.config import get_settings
-from app.db import create_pool
+from app.db import create_pool, supports_hnsw_iterative_scan
 from app.embeddings import EmbeddingService
 from app.llm import ResilientLLMRouter
 from app.rag import AskRequest, AskResponse, execute_ask
@@ -29,6 +29,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     pool = create_pool(settings.database_url)
     await pool.open(wait=True)
+    supports_iterative_scan = await supports_hnsw_iterative_scan(pool)
+    if not supports_iterative_scan:
+        logger.info("pgvector hnsw.iterative_scan is unavailable; filtered vector search will use standard scans")
 
     embedder = EmbeddingService(settings.embedding_model_name)
     reranker = RerankerService(
@@ -40,6 +43,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     app.state.settings = settings
     app.state.db_pool = pool
+    app.state.supports_hnsw_iterative_scan = supports_iterative_scan
     app.state.embedder = embedder
     app.state.reranker = reranker
     llm_router = ResilientLLMRouter(settings)
@@ -123,6 +127,7 @@ async def internal_search(payload: SearchRequest, request: Request) -> SearchRes
         rerank_candidates=settings.rerank_candidates,
         rerank_ce_weight=settings.rerank_ce_weight,
         rerank_blend_k=settings.rerank_blend_k,
+        supports_hnsw_iterative_scan=request.app.state.supports_hnsw_iterative_scan,
     )
 
 
@@ -140,4 +145,5 @@ async def internal_ask(payload: AskRequest, request: Request) -> AskResponse:
         llm_router,
         settings,
         payload,
+        supports_hnsw_iterative_scan=request.app.state.supports_hnsw_iterative_scan,
     )

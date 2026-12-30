@@ -1,10 +1,12 @@
 package com.commerce.catalog.api;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 import com.commerce.catalog.domain.Product;
+import com.commerce.catalog.domain.ProductVariant;
 
 public record ProductResponse(
 		UUID id,
@@ -18,9 +20,14 @@ public record ProductResponse(
 		boolean inStock,
 		Map<String, Object> attributes,
 		Instant createdAt,
-		Instant updatedAt) {
+		Instant updatedAt,
+		List<VariantResponse> variants) {
 
 	public static ProductResponse from(Product product) {
+		return from(product, List.of());
+	}
+
+	public static ProductResponse from(Product product, List<ProductVariant> variants) {
 		return new ProductResponse(
 				product.getId(),
 				product.getSku(),
@@ -33,6 +40,7 @@ public record ProductResponse(
 				product.isInStock(),
 				product.getAttributes(),
 				product.getCreatedAt(),
-				product.getUpdatedAt());
+				product.getUpdatedAt(),
+				variants.stream().map(VariantResponse::from).toList());
 	}
 }

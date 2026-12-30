@@ -34,6 +34,8 @@ public class SearchController {
 			@RequestParam(defaultValue = "10") @Min(1) @Max(50) int limit,
 			@RequestParam(required = false) String category,
 			@RequestParam(required = false) String brand,
+			@RequestParam(required = false) String size,
+			@RequestParam(required = false) String color,
 			@RequestParam(required = false) Boolean inStock,
 			@RequestParam(required = false) @PositiveOrZero Long minPriceCents,
 			@RequestParam(required = false) @PositiveOrZero Long maxPriceCents,
@@ -55,6 +57,8 @@ public class SearchController {
 				minPriceCents,
 				maxPriceCents,
 				mode,
-				enableRerank));
+				enableRerank,
+				size,
+				color));
 	}
 }

@@ -10,5 +10,5 @@ public record InternalSearchResponse(
 		boolean reranked,
 		@JsonProperty("total_candidates") int totalCandidates,
 		@JsonProperty("timings_ms") SearchTimings timingsMs,
-		List<SearchResultItem> results) {
+		List<InternalSearchResultItem> results) {
 }

@@ -46,6 +46,32 @@ public class SearchCacheService {
 			Long maxPriceCents,
 			String mode,
 			boolean enableRerank) {
+		return cacheKey(
+				query,
+				limit,
+				category,
+				brand,
+				inStock,
+				minPriceCents,
+				maxPriceCents,
+				mode,
+				enableRerank,
+				null,
+				null);
+	}
+
+	public String cacheKey(
+			String query,
+			int limit,
+			String category,
+			String brand,
+			Boolean inStock,
+			Long minPriceCents,
+			Long maxPriceCents,
+			String mode,
+			boolean enableRerank,
+			String size,
+			String color) {
 		List<String> components = List.of(
 				encode(query.strip().toLowerCase(java.util.Locale.ROOT)),
 				encode(Integer.toString(limit)),
@@ -55,7 +81,9 @@ public class SearchCacheService {
 				encode(minPriceCents == null ? null : minPriceCents.toString()),
 				encode(maxPriceCents == null ? null : maxPriceCents.toString()),
 				encode(mode),
-				encode(Boolean.toString(enableRerank)));
+				encode(Boolean.toString(enableRerank)),
+				encode(normalizeVariantFilter(size)),
+				encode(normalizeVariantFilter(color)));
 		String canonicalKey = String.join("|", components);
 
 		try {
@@ -91,5 +119,12 @@ public class SearchCacheService {
 
 	private String encode(String value) {
 		return value == null ? "-1:" : value.length() + ":" + value;
+	}
+
+	private String normalizeVariantFilter(String value) {
+		if (value == null || value.isBlank()) {
+			return null;
+		}
+		return value.strip().toLowerCase(java.util.Locale.ROOT);
 	}
 }

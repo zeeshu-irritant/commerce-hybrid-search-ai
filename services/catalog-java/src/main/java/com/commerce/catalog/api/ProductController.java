@@ -1,6 +1,7 @@
 package com.commerce.catalog.api;
 
 import java.util.UUID;
+import java.util.List;
 
 import jakarta.validation.Valid;
 
@@ -38,5 +39,17 @@ public class ProductController {
 	@GetMapping("/{id}")
 	public ResponseEntity<ProductResponse> getProduct(@PathVariable UUID id) {
 		return ResponseEntity.ok(catalogService.getProduct(id));
+	}
+
+	@GetMapping("/{id}/variants")
+	public ResponseEntity<List<VariantResponse>> getVariants(@PathVariable UUID id) {
+		return ResponseEntity.ok(catalogService.getVariants(id));
+	}
+
+	@PostMapping("/{id}/variants")
+	public ResponseEntity<List<VariantResponse>> upsertVariants(
+			@PathVariable UUID id,
+			@Valid @RequestBody List<@Valid VariantRequest> variants) {
+		return ResponseEntity.ok(catalogService.upsertVariants(id, variants));
 	}
 }

@@ -42,9 +42,37 @@ public class SearchService {
 			Long maxPriceCents,
 			String mode,
 			boolean enableRerank) {
+		return search(
+				query,
+				limit,
+				category,
+				brand,
+				inStock,
+				minPriceCents,
+				maxPriceCents,
+				mode,
+				enableRerank,
+				null,
+				null);
+	}
+
+	public PublicSearchResponse search(
+			String query,
+			int limit,
+			String category,
+			String brand,
+			Boolean inStock,
+			Long minPriceCents,
+			Long maxPriceCents,
+			String mode,
+			boolean enableRerank,
+			String size,
+			String color) {
 		String normalizedQuery = query.strip();
 		String normalizedCategory = normalizeOptionalText(category);
 		String normalizedBrand = normalizeOptionalText(brand);
+		String normalizedSize = normalizeOptionalText(size);
+		String normalizedColor = normalizeOptionalText(color);
 		String cacheKey = searchCacheService.cacheKey(
 				normalizedQuery,
 				limit,
@@ -54,7 +82,9 @@ public class SearchService {
 				minPriceCents,
 				maxPriceCents,
 				mode,
-				enableRerank);
+				enableRerank,
+				normalizedSize,
+				normalizedColor);
 		var cachedResponse = searchCacheService.get(cacheKey);
 		if (cachedResponse.isPresent()) {
 			PublicSearchResponse response = cachedResponse.get();
@@ -78,7 +108,9 @@ public class SearchService {
 				minPriceCents,
 				maxPriceCents,
 				mode,
-				enableRerank);
+				enableRerank,
+				normalizedSize,
+				normalizedColor);
 
 		try {
 			PublicSearchResponse response = circuitBreaker.executeSupplier(() -> {
@@ -98,7 +130,9 @@ public class SearchService {
 						"ai-hybrid",
 						false,
 						aiResponse.totalCandidates(),
-						aiResponse.results());
+						aiResponse.results().stream()
+								.map(InternalSearchResultItem::toPublicResponse)
+								.toList());
 			});
 			searchCacheService.put(cacheKey, response);
 			return response;
@@ -111,7 +145,9 @@ public class SearchService {
 					normalizedBrand,
 					inStock,
 					minPriceCents,
-					maxPriceCents);
+					maxPriceCents,
+					normalizedSize,
+					normalizedColor);
 			return new PublicSearchResponse(
 					normalizedQuery,
 					"lexical",

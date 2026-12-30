@@ -1,18 +1,14 @@
 import asyncio
-import logging
 import time
 from typing import Any, Literal
 from uuid import UUID
 
 from pgvector import Vector
-from psycopg import Error as PsycopgError
 from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.embeddings import EmbeddingService
 from app.reranker import RerankerService
-
-logger = logging.getLogger(__name__)
 
 CANDIDATE_POOL_LIMIT = 50
 RRF_K = 60
@@ -27,6 +23,8 @@ class SearchRequest(BaseModel):
     limit: int = Field(default=10, ge=1, le=50)
     category: str | None = None
     brand: str | None = None
+    size: str | None = None
+    color: str | None = None
     in_stock: bool | None = None
     min_price_cents: int | None = Field(default=None, ge=0)
     max_price_cents: int | None = Field(default=None, ge=0)
@@ -40,7 +38,7 @@ class SearchRequest(BaseModel):
             return value.strip()
         return value
 
-    @field_validator("category", "brand", mode="before")
+    @field_validator("category", "brand", "size", "color", mode="before")
     @classmethod
     def _normalize_optional_text(cls, value: Any) -> Any:
         if isinstance(value, str):
@@ -68,6 +66,15 @@ class SearchTimings(BaseModel):
     total_ms: float = 0.0
 
 
+class MatchedVariantItem(BaseModel):
+    variant_sku: str
+    size: str | None
+    color: str | None
+    price_cents: int
+    stock_qty: int
+    in_stock: bool
+
+
 class SearchResultItem(BaseModel):
     id: UUID
     sku: str
@@ -82,6 +89,8 @@ class SearchResultItem(BaseModel):
     vector_rank: int | None = None
     rrf_score: float | None = None
     rerank_score: float | None = None
+    matched_variants: list[MatchedVariantItem] = Field(default_factory=list)
+    variant_count: int = 0
 
 
 class SearchResponse(BaseModel):
@@ -102,15 +111,39 @@ def _build_filter_clause(req: SearchRequest) -> tuple[str, list[Any]]:
     if req.brand is not None:
         clauses.append("p.brand = %s")
         params.append(req.brand)
-    if req.in_stock is not None:
-        clauses.append("p.in_stock = %s")
-        params.append(req.in_stock)
-    if req.min_price_cents is not None:
-        clauses.append("p.price_cents >= %s")
-        params.append(req.min_price_cents)
-    if req.max_price_cents is not None:
-        clauses.append("p.price_cents <= %s")
-        params.append(req.max_price_cents)
+    if req.size is not None or req.color is not None:
+        variant_clauses: list[str] = []
+        if req.size is not None:
+            variant_clauses.append("lower(pv.size) = lower(%s)")
+            params.append(req.size)
+        if req.color is not None:
+            variant_clauses.append("lower(pv.color) = lower(%s)")
+            params.append(req.color)
+        if req.in_stock is not None:
+            variant_clauses.append("pv.in_stock = %s")
+            params.append(req.in_stock)
+        if req.min_price_cents is not None:
+            variant_clauses.append("pv.price_cents >= %s")
+            params.append(req.min_price_cents)
+        if req.max_price_cents is not None:
+            variant_clauses.append("pv.price_cents <= %s")
+            params.append(req.max_price_cents)
+        clauses.append(
+            "EXISTS (SELECT 1 FROM product_variants pv "
+            "WHERE pv.product_id = p.id AND "
+            + " AND ".join(variant_clauses)
+            + ")"
+        )
+    else:
+        if req.in_stock is not None:
+            clauses.append("p.in_stock = %s")
+            params.append(req.in_stock)
+        if req.min_price_cents is not None:
+            clauses.append("p.price_cents >= %s")
+            params.append(req.min_price_cents)
+        if req.max_price_cents is not None:
+            clauses.append("p.price_cents <= %s")
+            params.append(req.max_price_cents)
     if not clauses:
         return "", params
     return " AND " + " AND ".join(clauses), params
@@ -132,6 +165,8 @@ def _row_to_candidate(row: tuple[Any, ...]) -> dict[str, Any]:
         "vector_rank": None,
         "rrf_score": None,
         "rerank_score": None,
+        "matched_variants": [],
+        "variant_count": 0,
     }
 
 
@@ -172,6 +207,7 @@ async def _vector_search(
     pool: AsyncConnectionPool,
     req: SearchRequest,
     query_vector: list[float],
+    supports_hnsw_iterative_scan: bool = False,
 ) -> tuple[list[dict[str, Any]], float]:
     start = time.monotonic()
     filter_sql, filter_params = _build_filter_clause(req)
@@ -186,20 +222,26 @@ async def _vector_search(
         LIMIT %s
     """
     params = [*filter_params, Vector(query_vector), CANDIDATE_POOL_LIMIT]
+    has_filters = any(
+        value is not None
+        for value in (
+            req.category,
+            req.brand,
+            req.in_stock,
+            req.min_price_cents,
+            req.max_price_cents,
+            req.size,
+            req.color,
+        )
+    )
 
     async with pool.connection() as conn:
         async with conn.transaction():
-            async with conn.cursor() as cur:
-                await cur.execute(f"SET LOCAL hnsw.ef_search = {HNSW_EF_SEARCH}")
-                try:
-                    async with conn.transaction():
-                        await cur.execute("SET LOCAL hnsw.iterative_scan = relaxed_order")
-                except PsycopgError:
-                    logger.debug(
-                        "hnsw.iterative_scan is not supported by this pgvector version; continuing"
-                    )
-                await cur.execute(sql, params)
-                rows = await cur.fetchall()
+            await conn.execute(f"SET LOCAL hnsw.ef_search = {HNSW_EF_SEARCH}")
+            if supports_hnsw_iterative_scan and has_filters:
+                await conn.execute("SET LOCAL hnsw.iterative_scan = relaxed_order")
+            cursor = await conn.execute(sql, params)
+            rows = await cursor.fetchall()
 
     candidates: list[dict[str, Any]] = []
     for rank, row in enumerate(rows, start=1):
@@ -268,7 +310,88 @@ def _to_result_item(candidate: dict[str, Any]) -> SearchResultItem:
             if candidate["rerank_score"] is not None
             else None
         ),
+        matched_variants=[
+            MatchedVariantItem.model_validate(variant)
+            for variant in candidate.get("matched_variants", [])
+        ],
+        variant_count=candidate.get("variant_count", 0),
     )
+
+
+def _build_variant_join_filter(req: SearchRequest) -> tuple[str, list[Any]]:
+    if req.size is None and req.color is None:
+        return "", []
+
+    clauses: list[str] = []
+    params: list[Any] = []
+    if req.size is not None:
+        clauses.append("pv.size IS NOT NULL AND lower(pv.size) = lower(%s)")
+        params.append(req.size)
+    if req.color is not None:
+        clauses.append("pv.color IS NOT NULL AND lower(pv.color) = lower(%s)")
+        params.append(req.color)
+    if req.in_stock is not None:
+        clauses.append("pv.in_stock = %s")
+        params.append(req.in_stock)
+    if req.min_price_cents is not None:
+        clauses.append("pv.price_cents >= %s")
+        params.append(req.min_price_cents)
+    if req.max_price_cents is not None:
+        clauses.append("pv.price_cents <= %s")
+        params.append(req.max_price_cents)
+    return " AND " + " AND ".join(clauses), params
+
+
+async def _hydrate_variants(
+    pool: AsyncConnectionPool,
+    candidates: list[dict[str, Any]],
+    req: SearchRequest,
+) -> None:
+    if not candidates:
+        return
+
+    product_ids = [candidate["id"] for candidate in candidates]
+    variant_filter_sql, variant_filter_params = _build_variant_join_filter(req)
+    sql = f"""
+        WITH variant_counts AS (
+            SELECT product_id, count(*) AS variant_count
+            FROM product_variants
+            WHERE product_id = ANY(%s)
+            GROUP BY product_id
+        )
+        SELECT counts.product_id, counts.variant_count,
+               pv.variant_sku, pv.size, pv.color, pv.price_cents,
+               pv.stock_qty, pv.in_stock
+        FROM variant_counts counts
+        LEFT JOIN product_variants pv
+          ON pv.product_id = counts.product_id
+          {variant_filter_sql}
+        ORDER BY counts.product_id,
+                 pv.in_stock DESC NULLS LAST,
+                 pv.price_cents ASC NULLS LAST,
+                 pv.variant_sku ASC NULLS LAST
+    """
+
+    async with pool.connection() as conn:
+        async with conn.cursor() as cur:
+            await cur.execute(sql, [product_ids, *variant_filter_params])
+            rows = await cur.fetchall()
+
+    candidates_by_id = {candidate["id"]: candidate for candidate in candidates}
+    for product_id, variant_count, variant_sku, size, color, price, stock_qty, in_stock in rows:
+        candidate = candidates_by_id[product_id]
+        candidate["variant_count"] = int(variant_count)
+        if variant_sku is not None:
+            candidate["matched_variants"].append(
+                {
+                    "variant_sku": variant_sku,
+                    "size": size,
+                    "color": color,
+                    "price_cents": int(price),
+                    "stock_qty": int(stock_qty),
+                    "in_stock": bool(in_stock),
+                }
+            )
 
 
 async def execute_search(
@@ -279,6 +402,7 @@ async def execute_search(
     rerank_candidates: int = 12,
     rerank_ce_weight: float = 0.45,
     rerank_blend_k: int = 10,
+    supports_hnsw_iterative_scan: bool = False,
 ) -> SearchResponse:
     total_start = time.monotonic()
     timings = SearchTimings()
@@ -296,7 +420,7 @@ async def execute_search(
         assert query_vector is not None
         (lexical_items, lex_ms), (vector_items, vec_ms) = await asyncio.gather(
             _lexical_search(pool, req),
-            _vector_search(pool, req, query_vector),
+            _vector_search(pool, req, query_vector, supports_hnsw_iterative_scan),
         )
         timings.lexical_ms = round(lex_ms, 2)
         timings.vector_ms = round(vec_ms, 2)
@@ -309,7 +433,12 @@ async def execute_search(
         timings.lexical_ms = round(lex_ms, 2)
     else:
         assert query_vector is not None
-        candidates, vec_ms = await _vector_search(pool, req, query_vector)
+        candidates, vec_ms = await _vector_search(
+            pool,
+            req,
+            query_vector,
+            supports_hnsw_iterative_scan,
+        )
         timings.vector_ms = round(vec_ms, 2)
 
     total_candidates = len(candidates)
@@ -332,6 +461,7 @@ async def execute_search(
     else:
         candidates = candidates[: req.limit]
 
+    await _hydrate_variants(pool, candidates, req)
     timings.total_ms = round((time.monotonic() - total_start) * 1000.0, 2)
     return SearchResponse(
         query=req.query,

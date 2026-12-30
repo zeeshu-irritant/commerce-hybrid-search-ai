@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Set;
 
 import com.commerce.catalog.search.PublicSearchResponse;
+import com.commerce.catalog.search.InternalSearchResultItem;
 import com.commerce.catalog.search.SearchService;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
@@ -60,7 +61,9 @@ public class AskService {
 				normalizeOptionalText(request.brand()),
 				request.inStock(),
 				request.minPriceCents(),
-				request.maxPriceCents());
+				request.maxPriceCents(),
+				request.size(),
+				request.color());
 
 		try {
 			InternalAskResponse response = circuitBreaker.executeSupplier(() -> {
@@ -100,7 +103,11 @@ public class AskService {
 					response.citations() == null
 							? List.of()
 							: response.citations().stream().map(PublicAskCitation::from).toList(),
-					response.retrievedProducts() == null ? List.of() : response.retrievedProducts());
+					response.retrievedProducts() == null
+							? List.of()
+							: response.retrievedProducts().stream()
+									.map(InternalSearchResultItem::toPublicResponse)
+									.toList());
 		} catch (Exception exception) {
 			String reason = classifyFailure(exception);
 			if (ALERT_REASONS.contains(reason)) {
@@ -125,7 +132,9 @@ public class AskService {
 					request.minPriceCents(),
 					request.maxPriceCents(),
 					"hybrid",
-					true);
+					true,
+					request.size(),
+					request.color());
 			return new PublicAskResponse(
 					request.question().strip(),
 					"The AI shopping assistant is temporarily unavailable. Matching products are listed below.",

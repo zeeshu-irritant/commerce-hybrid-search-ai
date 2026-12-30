@@ -16,6 +16,8 @@ class AskRequest(BaseModel):
     top_k: int = Field(default=5, ge=1, le=10)
     category: str | None = None
     brand: str | None = None
+    size: str | None = None
+    color: str | None = None
     in_stock: bool | None = None
     min_price_cents: int | None = Field(default=None, ge=0)
     max_price_cents: int | None = Field(default=None, ge=0)
@@ -27,7 +29,7 @@ class AskRequest(BaseModel):
             return value.strip()
         return value
 
-    @field_validator("category", "brand", mode="before")
+    @field_validator("category", "brand", "size", "color", mode="before")
     @classmethod
     def normalize_optional_text(cls, value: Any) -> Any:
         if isinstance(value, str):
@@ -81,6 +83,7 @@ async def execute_ask(
     llm_router: ResilientLLMRouter,
     settings: Settings,
     request: AskRequest,
+    supports_hnsw_iterative_scan: bool = False,
 ) -> AskResponse:
     total_start = time.monotonic()
     retrieval_start = time.monotonic()
@@ -89,6 +92,8 @@ async def execute_ask(
         limit=request.top_k,
         category=request.category,
         brand=request.brand,
+        size=request.size,
+        color=request.color,
         in_stock=request.in_stock,
         min_price_cents=request.min_price_cents,
         max_price_cents=request.max_price_cents,
@@ -101,6 +106,7 @@ async def execute_ask(
         reranker,
         search_request,
         rerank_candidates=settings.rerank_candidates,
+        supports_hnsw_iterative_scan=supports_hnsw_iterative_scan,
     )
     retrieval_ms = (time.monotonic() - retrieval_start) * 1000.0
     products = search_response.results
@@ -140,8 +146,19 @@ async def execute_ask(
         for product_id, description in rows
     }
 
-    llm_context = [
-        {
+    llm_context = []
+    for product in products:
+        matched_variants = [
+            variant.model_dump(mode="json") for variant in product.matched_variants
+        ]
+        variant_summary = "; ".join(
+            f"{variant.size or 'Any size'} {variant.color or 'Any color'}: "
+            f"price_cents={variant.price_cents} {product.currency}, "
+            f"{'in stock' if variant.in_stock else 'out of stock'} "
+            f"(quantity {variant.stock_qty})"
+            for variant in product.matched_variants
+        )
+        llm_context.append({
             "id": str(product.id),
             "sku": product.sku,
             "title": product.title,
@@ -152,9 +169,10 @@ async def execute_ask(
             "in_stock": product.in_stock,
             "attributes": product.attributes,
             "description": descriptions.get(product.id, ""),
-        }
-        for product in products
-    ]
+            "variant_count": product.variant_count,
+            "matched_variants": matched_variants,
+            "variant_summary": variant_summary,
+        })
 
     generation_start = time.monotonic()
     try:
