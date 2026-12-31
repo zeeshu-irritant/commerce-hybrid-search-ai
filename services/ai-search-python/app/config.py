@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -19,8 +19,20 @@ class TelemetrySettings(BaseSettings):
 class Settings(TelemetrySettings):
     database_url: str
     aws_region: str = "ap-south-1"
-    aws_sqs_endpoint: str | None = None
-    sqs_catalog_events_queue_url: str | None = None
+    aws_sqs_endpoint: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("aws_sqs_endpoint", "AWS_ENDPOINT_URL"),
+    )
+    sqs_catalog_events_queue_url: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices(
+            "sqs_catalog_events_queue_url",
+            "SQS_QUEUE_URL",
+            "SQS_CATALOG_EVENTS_QUEUE_URL",
+        ),
+    )
+    aws_access_key_id: str | None = None
+    aws_secret_access_key: str | None = None
     embedding_model_name: str = "BAAI/bge-small-en-v1.5"
     reranker_model_name: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
     rerank_candidates: int = 12
@@ -41,6 +53,13 @@ class Settings(TelemetrySettings):
     llm_daily_quota_cooldown_seconds: int = 900
     rag_top_k: int = 5
     rag_timeout_seconds: float = 15.0
+
+    @field_validator("aws_sqs_endpoint", mode="before")
+    @classmethod
+    def normalize_sqs_endpoint(cls, value: str | None) -> str | None:
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
 
 
 @lru_cache

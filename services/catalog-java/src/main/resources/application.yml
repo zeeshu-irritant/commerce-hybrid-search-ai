@@ -82,5 +82,5 @@ app:
   aws:
     region: ${AWS_REGION:ap-south-1}
     sqs:
-      endpoint: ${AWS_SQS_ENDPOINT:http://localhost:4566}
-      catalog-events-queue-url: ${SQS_CATALOG_EVENTS_QUEUE_URL:http://localhost:4566/000000000000/catalog-events}
+      endpoint: ${AWS_SQS_ENDPOINT:${AWS_ENDPOINT_URL:http://localhost:4566}}
+      catalog-events-queue-url: ${AWS_SQS_QUEUE_URL:${SQS_CATALOG_EVENTS_QUEUE_URL:http://localhost:4566/000000000000/catalog-events}}

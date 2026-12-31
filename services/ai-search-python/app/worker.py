@@ -24,11 +24,20 @@ RETRY_BACKOFF_SECONDS = 2.0
 def create_sqs_client(settings: Settings) -> Any:
     """Create a boto3 SQS client for LocalStack or default AWS credentials."""
     kwargs: dict[str, Any] = {"region_name": settings.aws_region}
-    endpoint = settings.aws_sqs_endpoint.strip() if settings.aws_sqs_endpoint else ""
+    endpoint = settings.aws_sqs_endpoint
     if endpoint:
         kwargs["endpoint_url"] = endpoint
-        kwargs["aws_access_key_id"] = "test"
-        kwargs["aws_secret_access_key"] = "test"
+        access_key_id = (settings.aws_access_key_id or "").strip() or "test"
+        secret_access_key = (settings.aws_secret_access_key or "").strip() or "test"
+        kwargs["aws_access_key_id"] = access_key_id
+        kwargs["aws_secret_access_key"] = secret_access_key
+    else:
+        access_key_id = (settings.aws_access_key_id or "").strip()
+        secret_access_key = (settings.aws_secret_access_key or "").strip()
+        if access_key_id:
+            kwargs["aws_access_key_id"] = access_key_id
+        if secret_access_key:
+            kwargs["aws_secret_access_key"] = secret_access_key
     return boto3.client("sqs", **kwargs)
 
 
