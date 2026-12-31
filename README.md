@@ -1,74 +1,136 @@
+<div align="center">
+
 # Commerce Hybrid Search & Grounded AI
 
-A commerce discovery platform that combines a Java catalog gateway with Python hybrid retrieval and grounded product Q&A. It is designed to run locally with Docker Compose and uses PostgreSQL as the shared source of truth for catalog, lexical search, and vector retrieval.
+**A resilient commerce search platform combining PostgreSQL hybrid retrieval, ML reranking, and citation-checked product answers.**
 
-## Architecture
+[![CI](https://github.com/zeeshu-irritant/commerce-hybrid-search-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/zeeshu-irritant/commerce-hybrid-search-ai/actions/workflows/ci.yml)
+![Release](https://img.shields.io/badge/release-v1.0.0-2ea44f?style=for-the-badge)
+![Unit tests](https://img.shields.io/badge/unit%20tests-24%20%7C%2011%20Java%20%C2%B7%2013%20Python-blue?style=for-the-badge)
+![Terraform](https://img.shields.io/badge/Terraform-validated-7B42BC?style=for-the-badge&logo=terraform&logoColor=white)
 
-| Component | Role |
+</div>
+
+## Stack
+
+**Backend & AI**
+
+![Java 25](https://img.shields.io/badge/Java-25-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-CPU%20inference-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
+![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Transformers-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)
+
+**Data & Cloud**
+
+![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17%20%2B%20pgvector-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Redis 7](https://img.shields.io/badge/Redis-7-DC382D?style=for-the-badge&logo=redis&logoColor=white)
+![AWS](https://img.shields.io/badge/AWS-ECS%20%7C%20RDS%20%7C%20SQS%20%7C%20Secrets%20Manager-232F3E?style=for-the-badge&logo=amazonaws&logoColor=white)
+![Terraform](https://img.shields.io/badge/Terraform-IaC-7B42BC?style=for-the-badge&logo=terraform&logoColor=white)
+
+**Resilience, observability & DevOps**
+
+![Resilience4j](https://img.shields.io/badge/Resilience4j-Circuit%20Breakers-4B5563?style=for-the-badge)
+![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-Tracing-000000?style=for-the-badge&logo=opentelemetry&logoColor=white)
+![Jaeger](https://img.shields.io/badge/Jaeger-OTLP%20Tracing-60D0E4?style=for-the-badge&logo=jaeger&logoColor=black)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-CI-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+
+## Documentation Map
+
+| Guide | What it covers |
 | --- | --- |
-| Java 25 / Spring Boot 4 gateway | Catalog APIs, Redis query caching, and the public search and ask endpoints |
-| Python 3.12 / FastAPI | Hybrid search, cross-encoder reranking, grounded RAG, and asynchronous embedding indexing |
-| PostgreSQL 17 + `pgvector` | Catalog database, full-text search, and 384-dimensional HNSW vector index |
-| Redis | Cache-aside acceleration for repeated gateway search requests |
-| LocalStack SQS | Local catalog-event queue for decoupled embedding indexing |
-| Jaeger | Local distributed tracing UI and OTLP collector |
+| [System architecture](docs/ARCHITECTURE.md) | Service boundaries, request lifecycles, and deployment topology |
+| [Data model & indexing](docs/DATA_MODEL_AND_INDEXING.md) | Catalog schema, parent embeddings, variants, and async indexing |
+| [Search & ranking](docs/SEARCH_AND_RANKING.md) | PostgreSQL retrieval, RRF, Cross-Encoder reranking, and variant filters |
+| [RAG & resilience](docs/RAG_AND_RESILIENCE.md) | Grounded answers, LLM routing, cache isolation, and fallbacks |
+| [Observability & testing](docs/OBSERVABILITY_AND_TESTING.md) | Distributed tracing, evaluation, metrics, and CI |
+| [Architectural decisions](docs/ADRS.md) | Context, decisions, and trade-offs behind key design choices |
+| [Benchmarks](docs/BENCHMARKS.md) | Offline retrieval quality and gateway/cache latency results |
+| [AWS deployment runbook](infra/terraform/README.md) | Terraform deployment, secrets, operations, and teardown |
 
-Java communicates with the Python search service through isolated Resilience4j circuit breakers and an 800 ms time limiter. When the AI service is unavailable or times out, the gateway falls back to PostgreSQL lexical search.
+## At a glance
 
-## Search and reliability highlights
-
-- **Hybrid retrieval:** PostgreSQL lexical and `pgvector` semantic result lists are fused with Reciprocal Rank Fusion (RRF), then re-ranked with a Cross-Encoder using a rank-blended score (`ce_weight=0.45`, `blend_k=10` by default).
-- **Apparel variant safety:** Apparel embeddings are generated for parent products only. Variant size/color/availability constraints are applied to variant records, avoiding ghost availability from a parent-level stock flag; filtered HNSW searches use `hnsw.iterative_scan = relaxed_order` when supported.
-- **Resilient gateway:** Circuit breakers are isolated from the 800 ms AI request time limit. The two-stage PostgreSQL lexical fallback keeps search available when the Python service is degraded.
-- **Provider failover:** `ResilientLLMRouter` supports Gemini and OpenAI-compatible providers, with typed quota, billing, authentication, timeout, and availability errors. Quota cooldown and permanently disabled authentication slots are exposed as key-free status metrics.
-- **Grounded answers:** LLM citations are checked against retrieved products, then enriched from authoritative catalog fields before returning.
-
-## Distributed Tracing (Jaeger)
-
-Start the stack with Docker Compose, then open [http://localhost:16686](http://localhost:16686) to inspect end-to-end traces from `catalog-java` through `ai-search-python`, including search pipeline and RAG spans.
-
-## Benchmark snapshot
-
-Slice 6.5 benchmark results use 25 curated queries and 20,001 embedded SKUs. The benchmark is deterministic and makes no LLM API calls.
-
-| Measurement | Result |
+| Measure | Verified result |
 | --- | ---: |
-| Hybrid RRF + reranker NDCG@10 | **0.8785** |
-| NDCG@10 lift over lexical search | **+61.2%** |
-| Hybrid RRF + reranker MRR@10 | **0.9091** |
-| Gateway cold-cache p50 | 187.7 ms |
-| Gateway warm-cache p50 | **5.9 ms** |
-| Gateway warm-cache p95 | **7.2 ms** |
-| Warm-cache latency improvement | **about 30x at p50** |
+| Hybrid rerank NDCG@10 | **0.8785** |
+| NDCG@10 lift over lexical | **+61.2%** |
+| Hybrid rerank MRR@10 | **0.9091** |
+| Hybrid rerank Recall@10 | **0.8489** |
+| Hybrid rerank zero-result rate | **0.0%** |
+| Redis warm-cache latency | **5.9 ms p50 / 7.2 ms p95** |
+| Warm-cache speedup | **~32x at p50** |
+| Benchmark corpus | **20,001 products / 20,001 embeddings** |
 
-The benchmark's warm-cache pass recorded 100% cache hits. See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) for the dataset, methodology, and complete results.
+The benchmark uses 25 queries and 365 pooled relevance judgments, with no LLM calls during evaluation. See [the full report](docs/BENCHMARKS.md) for methodology and per-mode results.
+
+## Architecture at a glance
+
+```mermaid
+flowchart LR
+    Client["Storefront client"] --> Java["catalog-java (public API, cache, resilience)"]
+    Java <--> Redis["Redis (query cache)"]
+    Java <--> DB["PostgreSQL 17 (catalog, full-text, pgvector)"]
+    Java --> Queue["SQS (async catalog events)"]
+    Java -->|HTTP| Python["ai-search-python (hybrid search, RAG)"]
+    Python <--> DB
+    Queue --> Worker["Embedding worker"]
+    Worker --> DB
+    Python --> LLM["Gemini or OpenAI-compatible LLM"]
+    Java --> Jaeger["Jaeger (OTLP)"]
+    Python --> Jaeger
+```
+
+Java owns catalog writes and public contracts, Redis caching, circuit breakers, and PostgreSQL lexical fallback. Python owns embeddings, hybrid retrieval, reranking, and grounded RAG. PostgreSQL is the shared source of truth. [System architecture →](docs/ARCHITECTURE.md)
+
+## Core engineering capabilities
+
+- **Hybrid retrieval:** PostgreSQL full-text ranking and `pgvector` cosine search, fused with RRF and reranked with a rank-blended Cross-Encoder.
+- **Variant-safe commerce search:** Parent product results are filtered and hydrated through matching size/color/stock/price variant rows.
+- **Async indexing:** Parent upserts publish SQS events after commit; the Python worker idempotently embeds changed parent content.
+- **Grounded shopping answers:** Provider failover, strict structured outputs, SKU citation validation, and database-backed citation fields.
+- **Graceful degradation:** Separate search and ask circuit breakers; search falls back to a two-stage PostgreSQL lexical query.
+- **Traceable requests:** OpenTelemetry traces from the Java gateway into Python pipeline spans, exportable to Jaeger.
 
 ## Quickstart
 
-1. Create a root `.env` file with your Gemini key. OpenAI-compatible failover settings are optional:
+Create a root `.env` file. Gemini is used for grounded answers; OpenAI-compatible failover is optional.
 
-   ```dotenv
-   GEMINI_API_KEY=your-gemini-api-key
+```dotenv
+GEMINI_API_KEY=your-gemini-api-key
 
-   # Optional OpenAI-compatible fallback provider:
-   OPENAI_COMPAT_NAME=openai-compat
-   OPENAI_COMPAT_BASE_URL=https://your-provider.example/v1
-   OPENAI_COMPAT_API_KEY=your-fallback-api-key
-   OPENAI_COMPAT_MODEL=your-model-name
-   LLM_FALLBACK_ORDER=gemini,openai_compat
-   ```
+# Optional second Gemini key and OpenAI-compatible provider
+GEMINI_API_KEYS=
+OPENAI_COMPAT_NAME=openai-compat
+OPENAI_COMPAT_BASE_URL=
+OPENAI_COMPAT_API_KEY=
+OPENAI_COMPAT_MODEL=
+LLM_FALLBACK_ORDER=gemini,openai_compat
+```
 
-2. Start the stack:
+Start the local stack with one command:
 
-   ```sh
-   docker compose up -d --build
-   ```
+```sh
+docker compose up -d --build
+```
 
-   The first startup downloads the configured embedding and reranker models. The catalog gateway is at `http://localhost:8080`; the AI service health endpoint is `http://localhost:8000/health`, and Jaeger is at `http://localhost:16686`.
+| Service | Local address |
+| --- | --- |
+| Catalog API | `http://localhost:8080` |
+| Python health check | `http://localhost:8000/health` |
+| PostgreSQL | `localhost:5433` |
+| Redis | `localhost:6379` |
+| LocalStack SQS | `localhost:4566` |
+| Jaeger UI | `http://localhost:16686` |
+| OTLP gRPC / HTTP | `localhost:4317` / `localhost:4318` |
 
-## API examples
+The first startup downloads the configured BGE embedding and Cross-Encoder models.
 
-### Upsert a product
+<details>
+<summary><strong>Sample API requests</strong></summary>
+
+### Upsert a parent product with variants
 
 ```sh
 curl -X POST http://localhost:8080/api/v1/products \
@@ -88,18 +150,6 @@ curl -X POST http://localhost:8080/api/v1/products \
   }'
 ```
 
-PowerShell:
-
-```powershell
-$product = @{
-  sku = "TEE-001"; title = "Classic Cotton T-Shirt"
-  description = "Soft cotton everyday t-shirt"; category = "Apparel"
-  brand = "Example"; priceCents = 2599; currency = "USD"; inStock = $true
-} | ConvertTo-Json
-Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/v1/products" `
-  -ContentType "application/json" -Body $product
-```
-
 ### Search with size and color filters
 
 ```sh
@@ -110,13 +160,6 @@ curl -G http://localhost:8080/api/v1/search \
   --data-urlencode "limit=10"
 ```
 
-PowerShell:
-
-```powershell
-Invoke-RestMethod -Method Get `
-  -Uri "http://localhost:8080/api/v1/search?q=comfortable%20black%20cotton%20t-shirt&size=M&color=Black&limit=10"
-```
-
 ### Ask the grounded shopping assistant
 
 ```sh
@@ -125,19 +168,4 @@ curl -X POST http://localhost:8080/api/v1/ask \
   -d '{"question":"Which black medium t-shirts are in stock?","topK":5,"size":"M","color":"Black","inStock":true}'
 ```
 
-PowerShell:
-
-```powershell
-$ask = @{
-  question = "Which black medium t-shirts are in stock?"
-  topK = 5; size = "M"; color = "Black"; inStock = $true
-} | ConvertTo-Json
-Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/v1/ask" `
-  -ContentType "application/json" -Body $ask
-```
-
-## Development
-
-- Java service: `cd services/catalog-java; ./mvnw test -B`
-- Python unit tests: install the `dev` dependency group and run `pytest` from `services/ai-search-python`. The fast unit suite mocks network/provider and ML model boundaries; it does not require PostgreSQL, LocalStack, downloaded models, or provider credentials.
-- CI runs the Java and Python test jobs in parallel on GitHub Actions.
+</details>
