@@ -33,7 +33,7 @@ jobs:
         run: >-
           uv pip install --system
           pytest pytest-asyncio fastapi pydantic-settings
-          "psycopg[binary,pool]" pgvector google-genai httpx
+          "psycopg[binary,pool]" pgvector google-genai httpx boto3
       - name: Run unit tests without loading ML runtimes
         working-directory: services/ai-search-python
         run: python -m pytest -q
