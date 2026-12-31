@@ -3,9 +3,10 @@
 **A resilient commerce search platform combining PostgreSQL hybrid retrieval, ML reranking, and citation-checked product answers.**
 
 [![CI](https://github.com/zeeshu-irritant/commerce-hybrid-search-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/zeeshu-irritant/commerce-hybrid-search-ai/actions/workflows/ci.yml)
-![Release](https://img.shields.io/badge/release-v1.0.0-2ea44f?style=flat)
-![Unit tests](https://img.shields.io/badge/tests-24%20unit%20(11%20Java%20%C2%B7%2013%20Python)-0969da?style=flat)
-![Terraform](https://img.shields.io/badge/terraform-validated-7B42BC?style=flat)
+![Release](https://img.shields.io/badge/release-v1.0.0-2ea44f?style=flat&logo=github&logoColor=white)
+![Unit tests](https://img.shields.io/badge/tests-24%20unit%20(11%20Java%20%C2%B7%2013%20Python)-0969da?style=flat&logo=pytest&logoColor=white)
+![Terraform](https://img.shields.io/badge/terraform-validated-7B42BC?style=flat&logo=terraform&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f?style=flat&logo=opensourceinitiative&logoColor=white)](LICENSE)
 
 ## Stack
 
@@ -16,20 +17,20 @@
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-ASGI-009688?style=flat&logo=fastapi&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-CPU%20inference-EE4C2C?style=flat&logo=pytorch&logoColor=white)
-![Hugging Face](https://img.shields.io/badge/Hugging%20Face-BGE%20%2B%20MiniLM-FFD21E?style=flat&logo=huggingface&logoColor=black)
+![Hugging Face](https://img.shields.io/badge/Hugging%20Face-BGE%20%2B%20MiniLM-FFD21E?style=flat&logo=huggingface&logoColor=white)
 
 **Data & Cloud**
 
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17%20%2B%20pgvector-4169E1?style=flat&logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?style=flat&logo=redis&logoColor=white)
-![AWS](https://img.shields.io/badge/AWS-ECS%20%C2%B7%20RDS%20%C2%B7%20SQS%20%C2%B7%20Secrets-FF9900?style=flat)
+![AWS](https://img.shields.io/badge/AWS-ECS%20%C2%B7%20RDS%20%C2%B7%20SQS%20%C2%B7%20Secrets-FF9900?style=flat&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0xOS4zNSAxMC4wNEE3LjQ5IDcuNDkgMCAwIDAgMTIgNEM5LjExIDQgNi42IDUuNjQgNS4zNSA4LjA0QTUuOTk0IDUuOTk0IDAgMCAwIDAgMTRjMCAzLjMxIDIuNjkgNiA2IDZoMTNjMi43NiAwIDUtMi4yNCA1LTUgMC0yLjY0LTIuMDUtNC43OC00LjY1LTQuOTZ6Ii8%2BPC9zdmc%2B)
 ![Terraform](https://img.shields.io/badge/Terraform-IaC-7B42BC?style=flat&logo=terraform&logoColor=white)
 
 **Resilience, Observability & DevOps**
 
-![Resilience4j](https://img.shields.io/badge/Resilience4j-Circuit%20Breakers-4B5563?style=flat)
+![Resilience4j](https://img.shields.io/badge/Resilience4j-Circuit%20Breakers-4B5563?style=flat&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTEyIDFMMyA1djZjMCA1LjU1IDMuODQgMTAuNzQgOSAxMiA1LjE2LTEuMjYgOS02LjQ1IDktMTJWNWwtOS00em0tMiAxNWwtNC00IDEuNDEtMS40MUwxMCAxMy4xN2w2LjU5LTYuNTlMMTggOGwtOCA4eiIvPjwvc3ZnPg%3D%3D)
 ![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-OTLP-000000?style=flat&logo=opentelemetry&logoColor=white)
-![Jaeger](https://img.shields.io/badge/Jaeger-v2%20Tracing-60D0E4?style=flat&logo=jaeger&logoColor=black)
+![Jaeger](https://img.shields.io/badge/Jaeger-v2%20Tracing-60D0E4?style=flat&logo=jaeger&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat&logo=docker&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-CI-2088FF?style=flat&logo=githubactions&logoColor=white)
 
