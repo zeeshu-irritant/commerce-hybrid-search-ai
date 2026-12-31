@@ -1,0 +1,11 @@
+project_name            = "commerce-hybrid-search"
+environment             = "prod"
+aws_region              = "ap-south-1"
+vpc_cidr                = "10.20.0.0/16"
+db_instance_class       = "db.t4g.medium"
+redis_node_type         = "cache.t4g.micro"
+catalog_image_tag       = "latest"
+ai_search_image_tag     = "latest"
+catalog_desired_count   = 2
+ai_search_desired_count = 2
+openai_compat_enabled   = false

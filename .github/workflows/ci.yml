@@ -37,3 +37,20 @@ jobs:
       - name: Run unit tests without loading ML runtimes
         working-directory: services/ai-search-python
         run: python -m pytest -q
+
+  terraform-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_wrapper: false
+      - name: Check Terraform formatting
+        working-directory: infra/terraform
+        run: terraform fmt -check -recursive
+      - name: Initialize without a remote backend
+        working-directory: infra/terraform
+        run: terraform init -backend=false
+      - name: Validate Terraform configuration
+        working-directory: infra/terraform
+        run: terraform validate
