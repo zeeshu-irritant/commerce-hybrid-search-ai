@@ -1,6 +1,7 @@
 from functools import lru_cache
+from urllib.parse import quote
 
-from pydantic import AliasChoices, Field, field_validator
+from pydantic import AliasChoices, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,11 +18,20 @@ class TelemetrySettings(BaseSettings):
 
 
 class Settings(TelemetrySettings):
-    database_url: str
+    database_url: str | None = None
+    db_host: str | None = None
+    db_port: int = 5432
+    db_name: str | None = None
+    db_username: str | None = None
+    db_password: str | None = None
     aws_region: str = "ap-south-1"
     aws_sqs_endpoint: str | None = Field(
         default=None,
-        validation_alias=AliasChoices("aws_sqs_endpoint", "AWS_ENDPOINT_URL"),
+        validation_alias=AliasChoices(
+            "aws_sqs_endpoint",
+            "AWS_ENDPOINT_URL",
+            "SQS_ENDPOINT_URL",
+        ),
     )
     sqs_catalog_events_queue_url: str | None = Field(
         default=None,
@@ -53,6 +63,29 @@ class Settings(TelemetrySettings):
     llm_daily_quota_cooldown_seconds: int = 900
     rag_top_k: int = 5
     rag_timeout_seconds: float = 15.0
+
+    @model_validator(mode="after")
+    def configure_database_url(self) -> "Settings":
+        if self.database_url and self.database_url.strip():
+            return self
+
+        required = (
+            self.db_host,
+            self.db_name,
+            self.db_username,
+            self.db_password,
+        )
+        if not all(required):
+            raise ValueError(
+                "DATABASE_URL or DB_HOST, DB_NAME, DB_USERNAME, and DB_PASSWORD are required"
+            )
+
+        self.database_url = (
+            f"postgresql://{quote(self.db_username, safe='')}:"
+            f"{quote(self.db_password, safe='')}@{self.db_host}:"
+            f"{self.db_port}/{quote(self.db_name, safe='')}"
+        )
+        return self
 
     @field_validator("aws_sqs_endpoint", mode="before")
     @classmethod

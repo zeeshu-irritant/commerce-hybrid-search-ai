@@ -4,6 +4,32 @@ from app.config import Settings
 from app.worker import create_sqs_client
 
 
+def test_database_url_is_built_from_injected_secret_fields():
+    settings = Settings(
+        db_host="db.example",
+        db_port=5432,
+        db_name="commerce",
+        db_username="commerce-user",
+        db_password="secret@value",
+    )
+
+    assert settings.database_url == (
+        "postgresql://commerce-user:secret%40value@db.example:5432/commerce"
+    )
+
+
+def test_database_url_takes_precedence_over_secret_fields():
+    settings = Settings(
+        database_url="postgresql://local/db",
+        db_host="db.example",
+        db_name="commerce",
+        db_username="commerce",
+        db_password="secret",
+    )
+
+    assert settings.database_url == "postgresql://local/db"
+
+
 def test_real_aws_client_omits_endpoint_and_default_static_credentials(monkeypatch):
     client = Mock()
     create_client = Mock(return_value=client)
