@@ -31,11 +31,11 @@ The benchmark uses `eval/queries.json`, `eval/qrels.json`, and writes `eval/benc
 NDCG uses exponential gain and is averaged over queries with nonzero ideal gain:
 
 $$
-\operatorname{DCG@10}(q) =
+\mathrm{DCG@10}(q) =
 \sum_{i=1}^{10}\frac{2^{rel_i}-1}{\log_2(i+1)},
 \qquad
-\operatorname{NDCG@10}(q) =
-\frac{\operatorname{DCG@10}(q)}{\operatorname{IDCG@10}(q)}
+\mathrm{NDCG@10}(q) =
+\frac{\mathrm{DCG@10}(q)}{\mathrm{IDCG@10}(q)}
 $$
 
 For this report, NDCG excludes `q08` and `q14` (23 scorable queries). MRR@10 and Recall@10 count highly relevant results (`grade >= 2`) over 22 scorable queries, excluding `q04`, `q08`, and `q14`. See [Benchmarks](BENCHMARKS.md) for scores, query slices, and latency results.

@@ -13,7 +13,7 @@ Dense retrieval embeds the query with the configured BGE model and orders parent
 Hybrid mode runs lexical and vector retrieval concurrently. For a parent product `d`, let `r_lex(d)` and `r_vec(d)` be its 1-based positions in those candidate lists. A missing rank contributes zero:
 
 $$
-\operatorname{RRF}(d) =
+\mathrm{RRF}(d) =
 \sum_{L \in \{lex, vec\}: d \in L}
 \frac{1}{60 + r_L(d)}
 $$
@@ -25,7 +25,7 @@ $$
 The CPU reranker is `cross-encoder/ms-marco-MiniLM-L-6-v2`. It scores query/document pairs containing title, brand, category, and up to 150 description characters. The reranking pool is capped at 25 candidates. Let `r` be the 1-based Stage 1 rank, `c` the 1-based rank after sorting Cross-Encoder logits descending, `w = ce_weight = 0.45`, and `k = blend_k = 10`:
 
 $$
-\operatorname{blend}(d) =
+\mathrm{blend}(d) =
 \frac{1-w}{k+r} + \frac{w}{k+c}
 = \frac{0.55}{10+r} + \frac{0.45}{10+c}
 $$
