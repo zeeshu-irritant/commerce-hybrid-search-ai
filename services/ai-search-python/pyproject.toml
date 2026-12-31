@@ -16,8 +16,17 @@ dependencies = [
     "httpx",
 ]
 
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+]
+
 [tool.uv]
 package = false
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
