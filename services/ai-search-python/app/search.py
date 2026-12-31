@@ -4,6 +4,7 @@ from typing import Any, Literal
 from uuid import UUID
 
 from pgvector import Vector
+from opentelemetry import trace
 from psycopg_pool import AsyncConnectionPool
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -14,6 +15,7 @@ CANDIDATE_POOL_LIMIT = 50
 RRF_K = 60
 MAX_RERANK_CANDIDATES = 25
 HNSW_EF_SEARCH = 100
+tracer = trace.get_tracer("ai-search-python")
 
 SearchMode = Literal["hybrid", "lexical", "vector"]
 
@@ -188,16 +190,19 @@ async def _lexical_search(
     """
     params = [req.query, *filter_params, CANDIDATE_POOL_LIMIT]
 
-    async with pool.connection() as conn:
-        async with conn.cursor() as cur:
-            await cur.execute(sql, params)
-            rows = await cur.fetchall()
+    with tracer.start_as_current_span("search.lexical") as span:
+        span.set_attribute("search.mode", req.mode)
+        async with pool.connection() as conn:
+            async with conn.cursor() as cur:
+                await cur.execute(sql, params)
+                rows = await cur.fetchall()
 
-    candidates: list[dict[str, Any]] = []
-    for rank, row in enumerate(rows, start=1):
-        item = _row_to_candidate(row)
-        item["lexical_rank"] = rank
-        candidates.append(item)
+        candidates: list[dict[str, Any]] = []
+        for rank, row in enumerate(rows, start=1):
+            item = _row_to_candidate(row)
+            item["lexical_rank"] = rank
+            candidates.append(item)
+        span.set_attribute("search.result_count", len(candidates))
 
     elapsed_ms = (time.monotonic() - start) * 1000.0
     return candidates, elapsed_ms
@@ -235,19 +240,22 @@ async def _vector_search(
         )
     )
 
-    async with pool.connection() as conn:
-        async with conn.transaction():
-            await conn.execute(f"SET LOCAL hnsw.ef_search = {HNSW_EF_SEARCH}")
-            if supports_hnsw_iterative_scan and has_filters:
-                await conn.execute("SET LOCAL hnsw.iterative_scan = relaxed_order")
-            cursor = await conn.execute(sql, params)
-            rows = await cursor.fetchall()
+    with tracer.start_as_current_span("search.vector") as span:
+        span.set_attribute("search.mode", req.mode)
+        async with pool.connection() as conn:
+            async with conn.transaction():
+                await conn.execute(f"SET LOCAL hnsw.ef_search = {HNSW_EF_SEARCH}")
+                if supports_hnsw_iterative_scan and has_filters:
+                    await conn.execute("SET LOCAL hnsw.iterative_scan = relaxed_order")
+                cursor = await conn.execute(sql, params)
+                rows = await cursor.fetchall()
 
-    candidates: list[dict[str, Any]] = []
-    for rank, row in enumerate(rows, start=1):
-        item = _row_to_candidate(row)
-        item["vector_rank"] = rank
-        candidates.append(item)
+        candidates: list[dict[str, Any]] = []
+        for rank, row in enumerate(rows, start=1):
+            item = _row_to_candidate(row)
+            item["vector_rank"] = rank
+            candidates.append(item)
+        span.set_attribute("search.result_count", len(candidates))
 
     elapsed_ms = (time.monotonic() - start) * 1000.0
     return candidates, elapsed_ms
@@ -257,38 +265,42 @@ def _fuse_rrf(
     lexical_items: list[dict[str, Any]],
     vector_items: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    merged: dict[UUID, dict[str, Any]] = {}
+    with tracer.start_as_current_span("search.rrf") as span:
+        span.set_attribute("search.lexical_candidate_count", len(lexical_items))
+        span.set_attribute("search.vector_candidate_count", len(vector_items))
+        merged: dict[UUID, dict[str, Any]] = {}
 
-    for item in lexical_items:
-        product_id: UUID = item["id"]
-        entry = merged.setdefault(product_id, dict(item))
-        rank = item["lexical_rank"]
-        entry["lexical_rank"] = rank
-        entry["rrf_score"] = (entry["rrf_score"] or 0.0) + (1.0 / (RRF_K + rank))
+        for item in lexical_items:
+            product_id: UUID = item["id"]
+            entry = merged.setdefault(product_id, dict(item))
+            rank = item["lexical_rank"]
+            entry["lexical_rank"] = rank
+            entry["rrf_score"] = (entry["rrf_score"] or 0.0) + (1.0 / (RRF_K + rank))
 
-    for item in vector_items:
-        product_id = item["id"]
-        if product_id in merged:
-            entry = merged[product_id]
-        else:
-            entry = dict(item)
-            merged[product_id] = entry
-        rank = item["vector_rank"]
-        entry["vector_rank"] = rank
-        entry["rrf_score"] = (entry["rrf_score"] or 0.0) + (1.0 / (RRF_K + rank))
+        for item in vector_items:
+            product_id = item["id"]
+            if product_id in merged:
+                entry = merged[product_id]
+            else:
+                entry = dict(item)
+                merged[product_id] = entry
+            rank = item["vector_rank"]
+            entry["vector_rank"] = rank
+            entry["rrf_score"] = (entry["rrf_score"] or 0.0) + (1.0 / (RRF_K + rank))
 
-    fused = list(merged.values())
-    fused.sort(
-        key=lambda entry: (
-            -(entry["rrf_score"] or 0.0),
-            min(
-                entry["lexical_rank"] or CANDIDATE_POOL_LIMIT + 1,
-                entry["vector_rank"] or CANDIDATE_POOL_LIMIT + 1,
-            ),
-            str(entry["id"]),
+        fused = list(merged.values())
+        fused.sort(
+            key=lambda entry: (
+                -(entry["rrf_score"] or 0.0),
+                min(
+                    entry["lexical_rank"] or CANDIDATE_POOL_LIMIT + 1,
+                    entry["vector_rank"] or CANDIDATE_POOL_LIMIT + 1,
+                ),
+                str(entry["id"]),
+            )
         )
-    )
-    return fused
+        span.set_attribute("search.result_count", len(fused))
+        return fused
 
 
 def _to_result_item(candidate: dict[str, Any]) -> SearchResultItem:
@@ -347,12 +359,15 @@ async def _hydrate_variants(
     candidates: list[dict[str, Any]],
     req: SearchRequest,
 ) -> None:
-    if not candidates:
-        return
+    with tracer.start_as_current_span("search.hydrate_variants") as span:
+        span.set_attribute("search.mode", req.mode)
+        span.set_attribute("search.result_count", len(candidates))
+        if not candidates:
+            return
 
-    product_ids = [candidate["id"] for candidate in candidates]
-    variant_filter_sql, variant_filter_params = _build_variant_join_filter(req)
-    sql = f"""
+        product_ids = [candidate["id"] for candidate in candidates]
+        variant_filter_sql, variant_filter_params = _build_variant_join_filter(req)
+        sql = f"""
         WITH variant_counts AS (
             SELECT product_id, count(*) AS variant_count
             FROM product_variants
@@ -370,28 +385,28 @@ async def _hydrate_variants(
                  pv.in_stock DESC NULLS LAST,
                  pv.price_cents ASC NULLS LAST,
                  pv.variant_sku ASC NULLS LAST
-    """
+        """
 
-    async with pool.connection() as conn:
-        async with conn.cursor() as cur:
-            await cur.execute(sql, [product_ids, *variant_filter_params])
-            rows = await cur.fetchall()
+        async with pool.connection() as conn:
+            async with conn.cursor() as cur:
+                await cur.execute(sql, [product_ids, *variant_filter_params])
+                rows = await cur.fetchall()
 
-    candidates_by_id = {candidate["id"]: candidate for candidate in candidates}
-    for product_id, variant_count, variant_sku, size, color, price, stock_qty, in_stock in rows:
-        candidate = candidates_by_id[product_id]
-        candidate["variant_count"] = int(variant_count)
-        if variant_sku is not None:
-            candidate["matched_variants"].append(
-                {
-                    "variant_sku": variant_sku,
-                    "size": size,
-                    "color": color,
-                    "price_cents": int(price),
-                    "stock_qty": int(stock_qty),
-                    "in_stock": bool(in_stock),
-                }
-            )
+        candidates_by_id = {candidate["id"]: candidate for candidate in candidates}
+        for product_id, variant_count, variant_sku, size, color, price, stock_qty, in_stock in rows:
+            candidate = candidates_by_id[product_id]
+            candidate["variant_count"] = int(variant_count)
+            if variant_sku is not None:
+                candidate["matched_variants"].append(
+                    {
+                        "variant_sku": variant_sku,
+                        "size": size,
+                        "color": color,
+                        "price_cents": int(price),
+                        "stock_qty": int(stock_qty),
+                        "in_stock": bool(in_stock),
+                    }
+                )
 
 
 async def execute_search(
@@ -409,9 +424,12 @@ async def execute_search(
 
     query_vector: list[float] | None = None
     if req.mode in ("hybrid", "vector"):
-        embed_start = time.monotonic()
-        query_vector = await asyncio.to_thread(embedder.embed_query, req.query)
-        timings.embed_ms = round((time.monotonic() - embed_start) * 1000.0, 2)
+        with tracer.start_as_current_span("search.embed") as span:
+            span.set_attribute("search.mode", req.mode)
+            embed_start = time.monotonic()
+            query_vector = await asyncio.to_thread(embedder.embed_query, req.query)
+            timings.embed_ms = round((time.monotonic() - embed_start) * 1000.0, 2)
+            span.set_attribute("search.embedding_dimensions", len(query_vector))
 
     lexical_items: list[dict[str, Any]] = []
     vector_items: list[dict[str, Any]] = []
@@ -444,22 +462,26 @@ async def execute_search(
     total_candidates = len(candidates)
 
     reranked = False
-    if req.enable_rerank and candidates:
-        rerank_start = time.monotonic()
-        rerank_pool_size = min(MAX_RERANK_CANDIDATES, max(req.limit, rerank_candidates))
-        finalists = candidates[:rerank_pool_size]
-        candidates = await asyncio.to_thread(
-            reranker.rerank,
-            req.query,
-            finalists,
-            req.limit,
-            rerank_ce_weight,
-            rerank_blend_k,
-        )
-        timings.rerank_ms = round((time.monotonic() - rerank_start) * 1000.0, 2)
-        reranked = True
-    else:
-        candidates = candidates[: req.limit]
+    with tracer.start_as_current_span("search.rerank") as span:
+        span.set_attribute("search.mode", req.mode)
+        span.set_attribute("search.enable_rerank", req.enable_rerank)
+        if req.enable_rerank and candidates:
+            rerank_start = time.monotonic()
+            rerank_pool_size = min(MAX_RERANK_CANDIDATES, max(req.limit, rerank_candidates))
+            finalists = candidates[:rerank_pool_size]
+            candidates = await asyncio.to_thread(
+                reranker.rerank,
+                req.query,
+                finalists,
+                req.limit,
+                rerank_ce_weight,
+                rerank_blend_k,
+            )
+            timings.rerank_ms = round((time.monotonic() - rerank_start) * 1000.0, 2)
+            reranked = True
+        else:
+            candidates = candidates[: req.limit]
+        span.set_attribute("search.result_count", len(candidates))
 
     await _hydrate_variants(pool, candidates, req)
     timings.total_ms = round((time.monotonic() - total_start) * 1000.0, 2)

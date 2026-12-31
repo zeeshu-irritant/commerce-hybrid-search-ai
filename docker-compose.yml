@@ -65,6 +65,8 @@ services:
       LLM_DAILY_QUOTA_COOLDOWN_SECONDS: ${LLM_DAILY_QUOTA_COOLDOWN_SECONDS:-900}
       RERANK_CE_WEIGHT: ${RERANK_CE_WEIGHT:-0.45}
       RERANK_BLEND_K: ${RERANK_BLEND_K:-10}
+      OTEL_SERVICE_NAME: ai-search-python
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://jaeger:4318/v1/traces
       AWS_REGION: ap-south-1
       AWS_SQS_ENDPOINT: http://localstack:4566
       SQS_CATALOG_EVENTS_QUEUE_URL: http://localstack:4566/000000000000/catalog-events
@@ -72,6 +74,8 @@ services:
       postgres:
         condition: service_healthy
       localstack:
+        condition: service_started
+      jaeger:
         condition: service_started
     volumes:
       - hf_cache:/root/.cache/huggingface
@@ -91,6 +95,8 @@ services:
       AWS_SQS_ENDPOINT: http://localstack:4566
       SQS_CATALOG_EVENTS_QUEUE_URL: http://localstack:4566/000000000000/catalog-events
       AI_SEARCH_BASE_URL: http://ai-search-python:8000
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://jaeger:4318/v1/traces
+      TRACING_SAMPLING_PROBABILITY: "1.0"
     depends_on:
       postgres:
         condition: service_healthy
@@ -99,6 +105,8 @@ services:
       localstack:
         condition: service_started
       ai-search-python:
+        condition: service_started
+      jaeger:
         condition: service_started
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/actuator/health"]

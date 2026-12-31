@@ -13,24 +13,24 @@ public class AiSearchClientConfig {
 
 	@Bean("aiSearchRestClient")
 	RestClient aiSearchRestClient(
-			RestClient.Builder builder,
+			RestClient.Builder restClientBuilder,
 			@Value("${app.ai-search.base-url}") String baseUrl,
 			@Value("${app.ai-search.connect-timeout-ms}") long connectTimeoutMs,
 			@Value("${app.ai-search.read-timeout-ms}") long readTimeoutMs) {
-		return createRestClient(builder, baseUrl, connectTimeoutMs, readTimeoutMs);
+		return createRestClient(restClientBuilder, baseUrl, connectTimeoutMs, readTimeoutMs);
 	}
 
 	@Bean("aiAskRestClient")
 	RestClient aiAskRestClient(
-			RestClient.Builder builder,
+			RestClient.Builder restClientBuilder,
 			@Value("${app.ai-search.base-url}") String baseUrl,
 			@Value("${app.ai-search.connect-timeout-ms}") long connectTimeoutMs,
 			@Value("${app.ai-search.ask-read-timeout-ms}") long readTimeoutMs) {
-		return createRestClient(builder, baseUrl, connectTimeoutMs, readTimeoutMs);
+		return createRestClient(restClientBuilder, baseUrl, connectTimeoutMs, readTimeoutMs);
 	}
 
 	private RestClient createRestClient(
-			RestClient.Builder builder,
+			RestClient.Builder restClientBuilder,
 			String baseUrl,
 			long connectTimeoutMs,
 			long readTimeoutMs) {
@@ -38,7 +38,7 @@ public class AiSearchClientConfig {
 		requestFactory.setConnectTimeout(Duration.ofMillis(connectTimeoutMs));
 		requestFactory.setReadTimeout(Duration.ofMillis(readTimeoutMs));
 
-		return builder
+		return restClientBuilder.clone()
 				.baseUrl(baseUrl)
 				.requestFactory(requestFactory)
 				.build();

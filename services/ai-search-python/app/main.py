@@ -8,13 +8,14 @@ from fastapi.responses import JSONResponse
 from psycopg import Error as PsycopgError
 from psycopg_pool import AsyncConnectionPool
 
-from app.config import get_settings
+from app.config import get_settings, get_telemetry_settings
 from app.db import create_pool, supports_hnsw_iterative_scan
 from app.embeddings import EmbeddingService
 from app.llm import ResilientLLMRouter
 from app.rag import AskRequest, AskResponse, execute_ask
 from app.reranker import RerankerService
 from app.search import SearchRequest, SearchResponse, execute_search
+from app.telemetry import setup_telemetry
 from app.worker import run_embedding_worker
 
 logging.basicConfig(
@@ -71,10 +72,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             with suppress(asyncio.CancelledError):
                 await worker_task
         await llm_router.aclose()
+        await asyncio.to_thread(telemetry_shutdown)
         await pool.close()
 
 
 app = FastAPI(title="AI Search Service", version="0.1.0", lifespan=lifespan)
+telemetry_shutdown = setup_telemetry(app, get_telemetry_settings())
 
 
 @app.get("/health")

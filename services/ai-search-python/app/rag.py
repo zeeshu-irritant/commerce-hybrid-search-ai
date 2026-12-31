@@ -3,12 +3,15 @@ from typing import Any
 from uuid import UUID
 
 from fastapi import HTTPException
+from opentelemetry import trace
 from pydantic import BaseModel, Field, field_validator, model_validator
 from psycopg_pool import AsyncConnectionPool
 
 from app.config import Settings
 from app.llm import LLMErrorCode, LLMProviderError, ResilientLLMRouter
 from app.search import SearchRequest, SearchResultItem, execute_search
+
+tracer = trace.get_tracer("ai-search-python")
 
 
 class AskRequest(BaseModel):
@@ -175,46 +178,52 @@ async def execute_ask(
         })
 
     generation_start = time.monotonic()
-    try:
-        generated, provider_slot, model_name = await llm_router.generate_answer(
-            request.question,
-            llm_context,
-        )
-    except LLMProviderError as exception:
-        status_code = 429 if exception.code == LLMErrorCode.LLM_QUOTA_EXCEEDED else 503
-        raise HTTPException(
-            status_code=status_code,
-            headers={"X-LLM-Error-Code": exception.code.value},
-            detail={
-                "error_code": exception.code.value,
-                "message": exception.message,
-                "providers_tried": exception.providers_tried or [],
-            },
-        ) from exception
-    generation_ms = (time.monotonic() - generation_start) * 1000.0
-
-    products_by_sku = {product.sku: product for product in products}
-    citations: list[CitationItem] = []
-    for citation in generated.cited_skus:
-        product = products_by_sku.get(citation.sku)
-        if product is None:
-            continue
-        citations.append(
-            CitationItem(
-                product_id=product.id,
-                sku=product.sku,
-                title=product.title,
-                price_cents=product.price_cents,
-                currency=product.currency,
-                in_stock=product.in_stock,
-                reason=citation.reason,
+    with tracer.start_as_current_span("rag.llm_generate") as span:
+        try:
+            generated, provider_slot, model_name = await llm_router.generate_answer(
+                request.question,
+                llm_context,
             )
-        )
+        except LLMProviderError as exception:
+            status_code = 429 if exception.code == LLMErrorCode.LLM_QUOTA_EXCEEDED else 503
+            raise HTTPException(
+                status_code=status_code,
+                headers={"X-LLM-Error-Code": exception.code.value},
+                detail={
+                    "error_code": exception.code.value,
+                    "message": exception.message,
+                    "providers_tried": exception.providers_tried or [],
+                },
+            ) from exception
+        generation_ms = (time.monotonic() - generation_start) * 1000.0
 
-    grounded = all(
-        citation.sku in products_by_sku
-        for citation in generated.cited_skus
-    )
+        products_by_sku = {product.sku: product for product in products}
+        citations: list[CitationItem] = []
+        for citation in generated.cited_skus:
+            product = products_by_sku.get(citation.sku)
+            if product is None:
+                continue
+            citations.append(
+                CitationItem(
+                    product_id=product.id,
+                    sku=product.sku,
+                    title=product.title,
+                    price_cents=product.price_cents,
+                    currency=product.currency,
+                    in_stock=product.in_stock,
+                    reason=citation.reason,
+                )
+            )
+
+        grounded = all(
+            citation.sku in products_by_sku
+            for citation in generated.cited_skus
+        )
+        span.set_attribute("llm.provider", str(provider_slot or "unknown")[:64])
+        span.set_attribute("llm.model", str(model_name)[:128])
+        span.set_attribute("rag.grounded", grounded)
+        span.set_attribute("rag.citations_count", len(citations))
+
     total_ms = (time.monotonic() - total_start) * 1000.0
     return AskResponse(
         question=request.question,

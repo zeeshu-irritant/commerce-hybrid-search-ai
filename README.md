@@ -23,6 +23,10 @@ Java communicates with the Python search service through isolated Resilience4j c
 - **Provider failover:** `ResilientLLMRouter` supports Gemini and OpenAI-compatible providers, with typed quota, billing, authentication, timeout, and availability errors. Quota cooldown and permanently disabled authentication slots are exposed as key-free status metrics.
 - **Grounded answers:** LLM citations are checked against retrieved products, then enriched from authoritative catalog fields before returning.
 
+## Distributed Tracing (Jaeger)
+
+Start the stack with Docker Compose, then open [http://localhost:16686](http://localhost:16686) to inspect end-to-end traces from `catalog-java` through `ai-search-python`, including search pipeline and RAG spans.
+
 ## Benchmark snapshot
 
 Slice 6.5 benchmark results use 25 curated queries and 20,001 embedded SKUs. The benchmark is deterministic and makes no LLM API calls.
